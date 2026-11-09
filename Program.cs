@@ -1,4 +1,12 @@
+using Microsoft.EntityFrameworkCore;
+using EcoWebApp.Data;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Đăng ký ApplicationDbContext vào DI Container với Scope mặc định là Scoped
+// Điều này báo cho ứng dụng biết: Mỗi khi có request cần DbContext, hãy tạo 1 instance kết nối tới SQL Server
+builder.Services.AddDbContext<ApplicationDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -13,6 +21,7 @@ if (!app.Environment.IsDevelopment()) {
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthorization();
