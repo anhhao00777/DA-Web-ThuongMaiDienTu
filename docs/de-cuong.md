@@ -1,7 +1,5 @@
 # Đề cương đồ án – Nhóm 7
-
 ## 1. Thông tin chung
-
 | Mục | Nội dung |
 | --- | --- |
 | Đề tài | Thương mại điện tử|
@@ -15,11 +13,11 @@
 
 | Mã | Họ tên | MSSV | Vai trò | Email | Phụ trách chính |
 | --- | --- | --- | --- | --- | --- |
-| TV1 | Nguyễn Văn Chung | 0305241349 | LE – Leader (trưởng nhóm) | 0306241349@caothang.edu.vn | Quản lý dự án, Trello, [mã chức năng] |
-| TV2 | Võ Thi Thanh Phương | 0306241389 | BE 1 – Backend 1 | 0306241389@caothang.edu.vn | Xác thực, nghiệp vụ chính, [mã] |
-| TV3 | Lê Anh Hào | 0306241360 | FE – Frontend | 0306241360@caothang.edu.vn | Giao diện người dùng, [mã] |
-| TV4 | Bùi Lê Ngọc Ngân | 0306241380 | BE 2 – Backend 2 (CSDL) | 0306241380@caothang.edu.vn | ERD, migration, quản trị, [mã] |
-| TV5 | Lê Minh Thành | 0306241702 | GT – Git & Tester | 0306241702@caothang.edu.vn | Quy tắc Git, review PR, kiểm thử, [mã] |
+| TV1 | Nguyễn Văn Chung | 0305241349 | LE – Leader (trưởng nhóm) | 0306241349@caothang.edu.vn | Quản lý dự án, Trello, TM-08, TM-14  |
+| TV2 | Võ Thi Thanh Phương | 0306241389 | BE 1 – Backend 1 | 0306241389@caothang.edu.vn | Xác thực, nghiệp vụ chính, TM-04, TM-06 |
+| TV3 | Lê Anh Hào | 0306241360 | FE – Frontend | 0306241360@caothang.edu.vn | Giao diện người dùng, TM-01, TM-02, TM-03 |
+| TV4 | Bùi Lê Ngọc Ngân | 0306241380 | BE 2 – Backend 2 (CSDL) | 0306241380@caothang.edu.vn | ERD, migration, quản trị, TM-11, TM-12 |
+| TV5 | Lê Minh Thành | 0306241702 | GT – Git & Tester | 0306241702@caothang.edu.vn | Quy tắc Git, review PR, kiểm thử, TM-05, TM-07 , TM-13 |
 
 ## 3. Công nghệ
 
@@ -27,9 +25,9 @@
 | --- | --- | --- |
 | Backend | ASP.NET Core MVC | năng lực nhóm, tài liệu |
 | Frontend |  Razor + Bootstrap | tài liệu, phù hợp năng lực nhóm |
-| Cơ sở dữ liệu | SQL Server | Công nghệ kèm |
+| Cơ sở dữ liệu | SQL Server | Công nghệ kèm theo |
 | Kiến trúc | Controller – Service – Repository | Tách nghiệp vụ, dễ viết unit test |
-| Công cụ | Git/GitHub, Trello, VS Code, Visual 2022, AI: ChatGPT/Claude/Copilot/Google AI/Gemini/Cursor/Grok |Đa co kinh nghiệm sử dụng |
+| Công cụ | Git/GitHub, Trello, VS Code, Visual 2022, AI: ChatGPT/Claude/Copilot/Google AI/Gemini/Cursor/Grok |Đã có kinh nghiệm sử dụng |
 
 ## 4. Phạm vi chức năng
 
