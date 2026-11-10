@@ -7,10 +7,10 @@ namespace EcoWebApp.Models
     public class CartItem
     {
         [Key]
-        public int Id { get; set; }
+        public string Id { get; set; }
 
         [Required]
-        public int UserId { get; set; }
+        public string UserId { get; set; }
 
         [Required]
         public int ProductId { get; set; }
@@ -22,7 +22,7 @@ namespace EcoWebApp.Models
 
         // Navigation properties
         [ForeignKey("UserId")]
-        public Users? Users { get; set; }
+        public User? Users { get; set; }
 
         [ForeignKey("ProductId")]
         public Product? Product { get; set; }
