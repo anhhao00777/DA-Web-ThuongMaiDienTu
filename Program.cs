@@ -19,6 +19,18 @@ builder.Services.AddIdentity<User, IdentityRole>(options => {
     options.User.RequireUniqueEmail = true;
 }).AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI();
 
+builder.Services.ConfigureApplicationCookie(options => {
+    options.LoginPath = "/Login";
+    options.LogoutPath = "/Logout";
+    options.AccessDeniedPath = "/AccessDenied";
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromDays(14);
+});
+builder.Services.AddRazorPages(options => {
+    options.Conventions.AddAreaPageRoute("Identity", "/Account/Login", "/Auth/Login");
+    options.Conventions.AddAreaPageRoute("Identity", "/Account/Register", "/Auth/Register");
+    options.Conventions.AddAreaPageRoute("Identity", "/Account/Logout", "/Auth/Logout");
+});
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -45,5 +57,4 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 app.MapRazorPages();
-
 app.Run();
