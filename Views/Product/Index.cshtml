@@ -1,0 +1,28 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model EcoWebApp.Models.Product
+
+<div class="container bg-dark m-3">
+
+	<div class="row p-3">
+		<div class="col-md-4">
+			<div>
+				<img class="img-fluid h-100" src="@Model.ImageUrl" style="object-fit: cover;">
+			</div>
+		</div>
+		<div class="col-md-7">
+			<div class="mb-2">
+				<div class="">@Model.Name</div>
+				<div class="badge badge-primary text-uppercase font-weight-semi-bold p-2 mr-2"
+				   href="">@Model.Category.Name</div>
+				<a class="text-white" href=""><small>@Model.Price.ToString("C")</small></a>
+			</div>
+		</div>
+	</div>
+	<div class="container">
+		<div>@Model.Description</div>
+	</div>
+</div>
