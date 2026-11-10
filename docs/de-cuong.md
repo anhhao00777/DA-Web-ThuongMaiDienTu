@@ -1,37 +1,33 @@
-# Đề cương đồ án – Nhóm [số nhóm]
-
-> Mẫu đề cương 1 trang, nộp ở tiết 5 buổi 1 để giảng viên duyệt. Thay mọi chỗ trong `[...]`, xóa các dòng ghi chú bắt đầu bằng `>` trước khi commit.
-
+# Đề cương đồ án – Nhóm 7
 ## 1. Thông tin chung
-
 | Mục | Nội dung |
 | --- | --- |
-| Đề tài | [Thương mại điện tử] |
-| Tên sản phẩm | [Website bán sách BookStore] |
-| Lớp, nhóm | [CD CNTT24WebD] – Nhóm [CHPNT] |
-| Repository | [https://github.com/anhhao00777/DA-Web-ThuongMaiDienTu] (Private, đã mời GV) |
-| Board Trello | [https://trello.com/b/LPZWjSQn/da-web-thuongmaidientu] (đã mời GV) |
-| Ngày lập | [11/9/2026] |
+| Đề tài | Thương mại điện tử|
+| Tên sản phẩm | Website bán sách BookStore |
+| Lớp, nhóm | CD CNTT 24WEBD – Nhóm 7 |
+| Repository | https://github.com/anhhao00777/DA-Web-ThuongMaiDienTu/ (Private, đã mời GV) |
+| Board Trello | https://trello.com/b//LPZWjSQn/da-web-thuongmaidientu      (đã mời GV) |
+| Ngày lập | 09/11/2026 |
 
 ## 2. Thành viên và vai trò
 
 | Mã | Họ tên | MSSV | Vai trò | Email | Phụ trách chính |
 | --- | --- | --- | --- | --- | --- |
-| TV1 | [Nguyễn Văn Chung] | [0306241349] | LE – Leader (trưởng nhóm) | [0306241349@caothang.edu.vn] | Quản lý dự án, Trello, [mã chức năng] |
-| TV2 | [Võ Thi Thanh Phương] | [0306241389] | BE 1 – Backend 1 | [0306241389@caothang.edu.vn] | Xác thực nghiệp vụ chính, [mã] |
-| TV3 | [Lê Anh Hào] | [0306241360] | FE – Frontend | [0306241360@caothang.edu.vn] | Giao diện người dùng, [mã] |
-| TV4 | [Bùi Lê Ngọc Ngân] | [0306241380] | BE 2 – Backend 2 (CSDL) | [0306241380@caothang.edu.vn] | ERD, migration, quản trị, [mã] |
-| TV5 | [Lê Minh Thành] | [0306241407] | GT – Git & Tester | [0306241407@caothang.edu.vn] | Quy tắc Git, review PR, kiểm thử, [mã] |
+| TV1 | Nguyễn Văn Chung | 0305241349 | LE – Leader (trưởng nhóm) | 0306241349@caothang.edu.vn | Quản lý dự án, Trello, TM-08, TM-14  |
+| TV2 | Võ Thi Thanh Phương | 0306241389 | BE 1 – Backend 1 | 0306241389@caothang.edu.vn | Xác thực, nghiệp vụ chính, TM-04, TM-06 |
+| TV3 | Lê Anh Hào | 0306241360 | FE – Frontend | 0306241360@caothang.edu.vn | Giao diện người dùng, TM-01, TM-02, TM-03 |
+| TV4 | Bùi Lê Ngọc Ngân | 0306241380 | BE 2 – Backend 2 (CSDL) | 0306241380@caothang.edu.vn | ERD, migration, quản trị, TM-11, TM-12 |
+| TV5 | Lê Minh Thành | 0306241702 | GT – Git & Tester | 0306241702@caothang.edu.vn | Quy tắc Git, review PR, kiểm thử, TM-05, TM-07 , TM-13 |
 
 ## 3. Công nghệ
 
 | Thành phần | Lựa chọn | Lý do chọn |
 | --- | --- | --- |
-| Backend | [ASP.NET Core MVC ]|
-| Frontend | [ Razor] |
-| Cơ sở dữ liệu | [ SQL Server ] |
+| Backend | ASP.NET Core MVC | năng lực nhóm, tài liệu |
+| Frontend |  Razor + Bootstrap | tài liệu, phù hợp năng lực nhóm |
+| Cơ sở dữ liệu | SQL Server | Công nghệ kèm theo |
 | Kiến trúc | Controller – Service – Repository | Tách nghiệp vụ, dễ viết unit test |
-| Công cụ | Git/GitHub, Trello, [VS Code],VS Studio [AI: ChatGPT/Claude/Copilot/Gemini] | |
+| Công cụ | Git/GitHub, Trello, VS Code, Visual 2022, AI: ChatGPT/Claude/Copilot/Google AI/Gemini/Cursor/Grok |Đã có kinh nghiệm sử dụng |
 
 ## 4. Phạm vi chức năng
 
@@ -39,13 +35,22 @@ Bắt buộc (Must) – mã theo đặc tả đề tài:
 
 | Mã | Chức năng | Người phụ trách |
 | --- | --- | --- |
-| [XX-01] | [...] | [TV...] |
-| [XX-02] | [...] | [TV...] |
-| ... | ... | ... |
+| TM-01 | Trang chủ | TV3 |
+| TM-02 | Tìm kiếm, lọc sản phẩm | TV3 |
+| TM-03 | Xem chi tiết sản phẩm | TV3 |
+| TM-04 | Đăng ký, đăng nhập | TV2 |
+| TM-05 | Giỏ hàng | TV5 |
+| TM-06 | Đặt hàng (COD) | TV2 |
+| TM-07 | Đơn hàng của tôi | TV5 |
+| TM-08 | Hồ sơ cá nhân | TV1 |
+| TM-11 | Quản lý danh mục | TV4 |
+| TM-12 | Quản lý sản phẩm | TV4 |
+| TM-13 | Quản lý đơn hàng | TV5 |
+| TM-14 | Quản lý người dùng | TV1 |
 
-Cộng điểm (Could), làm khi còn thời gian: [XX-.., XX-..]
+Cộng điểm (Could), làm khi còn thời gian: TM-15 Thống kê; TM-16 Mã giảm giá.
 
-Ngoài phạm vi (không làm): [thanh toán thật, ứng dụng di động, ...]
+Ngoài phạm vi (không làm):  nhiều người bán (marketplace), biến thể sản phẩm (size, màu), tích hợp đơn vị vận chuyển, hoàn tiền, chat với người bán, gợi ý sản phẩm.
 
 ## 5. Rủi ro và cách xử lý
 
