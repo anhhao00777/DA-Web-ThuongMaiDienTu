@@ -11,7 +11,7 @@ namespace EcoWebApp.Models
         public int Id { get; set; }
 
         [Required]
-        public int UserId { get; set; }
+        public string UserId { get; set; }
 
         [Required]
         [MaxLength(255)]
@@ -38,7 +38,7 @@ namespace EcoWebApp.Models
 
         // Navigation properties
         [ForeignKey("UserId")]
-        public Users? Users { get; set; }
+        public User? Users { get; set; }
 
         public ICollection<OrderItem>? OrderItems { get; set; }
     }
