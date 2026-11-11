@@ -1,7 +1,8 @@
-﻿using EcoWebApp.Data;
-using EcoWebApp.Models;
+﻿using EcoWebApp.Models;
 using Microsoft.AspNetCore.Mvc;
-
+using System.Diagnostics;
+using EcoWebApp.Data;
+using Microsoft.EntityFrameworkCore;
 namespace EcoWebApp.Controllers {
     public class ProductController : Controller {
         private readonly ApplicationDbContext _context;
@@ -10,9 +11,18 @@ namespace EcoWebApp.Controllers {
         }
         [Route("/Product/{id}")]
         public IActionResult Index(int id) {
-            //var product = _context.Products.FirstOrDefault(p => p.Id == id);
-            var product = new Product { Id = 1, Name = "Product 1", Description = "Description of Product 1", ImageUrl = "https://images5.alphacoders.com/134/thumbbig-1345122.webp", Price = 10.99m, CategoryId = 1, Category = new Category { Id = 1, Name = "Category 1" } };
+            var product = _context.Products.FirstOrDefault(p => p.Id == id);
+            if(product == null) {
+                return Error();
+            }
             return View(product);
+        }
+
+
+
+
+        public IActionResult Error() {
+            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }
 }

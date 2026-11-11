@@ -2,8 +2,8 @@
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 @{
-    var action = ViewContext.RouteData.Values["action"]?.ToString();
-    
+
+	var userName = UserManager.GetUserName(User);
 }
 
 <div class="container-fluid p-0">
@@ -16,19 +16,8 @@
             </button>
             <div class="collapse navbar-collapse justify-content-between px-0 px-lg-3" id="navbarCollapse">
                 <div class="navbar-nav mr-auto py-0">
+                    <h1 class="m-0 display-4 text-uppercase text-primary">X<span class="text-white font-weight-normal">Books</span></h1>
 
-                    <a asp-controller="Home" asp-action="Index" class="nav-item nav-link @(action == "Index" ? "active" : "")">Home</a>
-                    <a asp-controller="Home" asp-action="Category" class="nav-item nav-link @(action == "Category" ? "active" : "")">Category</a>
-                    <a asp-controller="Home" asp-action="Single" class="nav-item nav-link @(action == "Single" ? "active" : "")">Single News</a>
-                    <div class="nav-item dropdown">
-                        <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Dropdown</a>
-                        <div class="dropdown-menu rounded-0 m-0">
-                            <a href="#" class="dropdown-item">Menu item 1</a>
-                            <a href="#" class="dropdown-item">Menu item 2</a>
-                            <a href="#" class="dropdown-item">Menu item 3</a>
-                        </div>
-                    </div>
-                    <a asp-controller="Home" asp-action="Contact" class="nav-item nav-link @(action == "Contact" ? "active" : "")">Contact</a>
                 </div>
                 <div class="input-group ml-auto d-none d-lg-flex" style="width: 100%; max-width: 300px;">
                     <input type="text" class="form-control border-0" placeholder="Keyword">
@@ -41,7 +30,7 @@
             <ul class="navbar-nav ml-n2">
             @if (SignInManager.IsSignedIn(User)) {
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="#">@User.Identity.Name</a>
+                        <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">@userName</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link text-body small" href="#"><i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)</a>

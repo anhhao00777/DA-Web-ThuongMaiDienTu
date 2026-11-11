@@ -1,24 +1,63 @@
 using EcoWebApp.Models;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
-
+using EcoWebApp.Data;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 namespace EcoWebApp.Controllers {
     public class HomeController : Controller {
-        public IActionResult Index() {
-            List<Product> product = new List<Product> {
-                new Product { Id = 1, Name = "Product 1", Description = "Description of Product 1", ImageUrl="https://images5.alphacoders.com/134/thumbbig-1345122.webp", Price = 10.99m, CategoryId = 1, Category = new Category { Id = 1, Name = "Category 1" } },
-                new Product { Id = 2, Name = "Product 2", Description = "Description of Product 2", ImageUrl="https://images5.alphacoders.com/134/thumbbig-1345122.webp", Price = 19.99m, CategoryId = 2, Category = new Category { Id = 2, Name = "Category 2" } },
-                new Product { Id = 3, Name = "Product 3", Description = "Description of Product 3", ImageUrl="https://images5.alphacoders.com/134/thumbbig-1345122.webp", Price = 5.99m, CategoryId = 3, Category = new Category { Id = 3, Name = "Category 3" } }
-            };
-            return View(product);
+        private readonly ApplicationDbContext _context;
+        public HomeController(ApplicationDbContext context) {
+            _context = context;
+        }
+        public async Task<IActionResult> Index() {
+            var products = await _context.Products.Where(p => (p.Stock > 0)).OrderBy(p => p.CreatedAt).Take(15).ToListAsync();
+            return View(products);
         }
 
         public IActionResult Privacy() {
             return View();
         }
-        public IActionResult Category() {
-            return View();
+        [Authorize]
+        [HttpGet]
+        public IActionResult Profile() {
+            var user = _context.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
+            if(user == null) {
+                return RedirectToAction("Index");
+            }
+            var userInput = new UserInput {
+                FullName = user.FullName,
+                Phone = user.Phone,
+                Address = user.Address
+            };
+            return View(userInput);
         }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Profile(UserInput userInput) {
+            if (!ModelState.IsValid) {
+                return View(userInput);
+            }
+
+            var user = _context.Users.FirstOrDefault(u => u.UserName == User.Identity.Name);
+            if (user == null) {
+                return RedirectToAction("Index");
+            }
+
+            user.FullName = userInput.FullName;
+            user.Phone = userInput.Phone;
+            user.Address = userInput.Address;
+
+            _context.Update(user);
+            await _context.SaveChangesAsync();
+
+            ViewBag.Message = "Cập nhật thông tin thành công!";
+
+            return View(userInput);
+        }
+
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error() {
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
