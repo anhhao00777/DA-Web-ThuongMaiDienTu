@@ -28,5 +28,6 @@
 
 1. Mở file `appsettings.example.json` và lưu thành (Save As) `appsettings.Development.json`.
 2. Thay đổi `YOUR_PASSWORD` bằng mật khẩu SQL Server của máy bạn.
+1.  chạy lệnh nữa lần đầu pull về: dotnet tool install --global dotnet-ef
 3. Mở Terminal (Package Manager Console) chạy lệnh tạo DB: `dotnet ef database update`
 4. Chạy dự án, vào đường dẫn `https://localhost:<port>/connectcheck` để xem kết quả.

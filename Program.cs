@@ -17,7 +17,8 @@ builder.Services.AddIdentity<User, IdentityRole>(options => {
     options.Password.RequireDigit = true;
     options.Password.RequiredLength = 6;
     options.User.RequireUniqueEmail = true;
-}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI();
+}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI()
+  .AddErrorDescriber<EcoWebApp.Models.VietnameseIdentityErrorDescriber>();
 
 builder.Services.ConfigureApplicationCookie(options => {
     options.LoginPath = "/Login";
