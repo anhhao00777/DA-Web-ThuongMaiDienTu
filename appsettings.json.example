@@ -6,7 +6,7 @@
     }
   },
   "ConnectionStrings": {
-    "DefaultConnection": "Server=TEN_SQL_CUA_BAN;Database=BanSach_DB;User Id=SA;Password=NHAP_MAT_KHAU_CUA_BAN;TrustServerCertificate=True;MultipleActiveResultSets=true"
+    "Connection": "Server=TEN_SQL_CUA_BAN;Database=BanSach_DB;User Id=SA;Password=NHAP_MAT_KHAU_CUA_BAN;TrustServerCertificate=True;MultipleActiveResultSets=true"
   },
   "AllowedHosts": "*"
 }
