@@ -1,0 +1,75 @@
+@{
+    ViewData["Title"] = "Trang Quản Trị Hệ Thống";
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 font-weight-bold text-dark mb-1">
+                <i class="fa fa-cogs text-primary mr-2"></i>Bảng điều khiển Quản trị (Admin Dashboard)
+            </h1>
+            <p class="text-muted mb-0">Chào mừng Quản trị viên <strong>@User.Identity?.Name</strong> đã quay trở lại.</p>
+        </div>
+        <div>
+            <span class="badge badge-success px-3 py-2 font-weight-normal">
+                <i class="fa fa-shield-alt mr-1"></i>Vai trò: Administrator
+            </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-white bg-primary">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold text-white-50">Sản phẩm</h6>
+                            <h2 class="mb-0 font-weight-bold">Quản lý</h2>
+                        </div>
+                        <i class="fa fa-box fa-3x text-white-50"></i>
+                    </div>
+                    <hr class="border-light my-3">
+                    <a href="/Category" class="text-white text-decoration-none small">
+                        Xem danh sách sản phẩm <i class="fa fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-white bg-success">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold text-white-50">Danh mục</h6>
+                            <h2 class="mb-0 font-weight-bold">Thể loại</h2>
+                        </div>
+                        <i class="fa fa-tags fa-3x text-white-50"></i>
+                    </div>
+                    <hr class="border-light my-3">
+                    <a href="/Category" class="text-white text-decoration-none small">
+                        Xem danh mục <i class="fa fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card border-0 shadow-sm text-white bg-info">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold text-white-50">Tài khoản</h6>
+                            <h2 class="mb-0 font-weight-bold">Người dùng</h2>
+                        </div>
+                        <i class="fa fa-users fa-3x text-white-50"></i>
+                    </div>
+                    <hr class="border-light my-3">
+                    <a href="#" class="text-white text-decoration-none small">
+                        Quản lý thành viên <i class="fa fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
