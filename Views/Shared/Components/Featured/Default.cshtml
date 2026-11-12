@@ -1,0 +1,15 @@
+﻿@model IEnumerable<EcoWebApp.Models.Product>
+
+    <div class="pt-5 mb-5">
+        <div>
+            <div class="section-title">
+                <h4 class="m-0 text-uppercase font-weight-bold">Đang Bán Chạy</h4>
+            </div>
+            <div class="owl-carousel news-carousel carousel-item-4 position-relative">
+                @foreach(var item in Model) {
+                <partial name="Partials/ProductSecond" model="@item" />
+                }
+            </div>
+
+        </div>
+    </div>
