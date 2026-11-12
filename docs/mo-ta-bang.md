@@ -3,7 +3,6 @@
 - **Hệ quản trị CSDL**: SQL Server (Entity Framework Core)
 - **Mức chuẩn hóa**: Đạt chuẩn **3NF (Third Normal Form)**
 - **Sơ đồ ERD**: `docs/database/erd-final.png`
-
 ---
 
 ## 1. Chi tiết cấu trúc 6 bảng
