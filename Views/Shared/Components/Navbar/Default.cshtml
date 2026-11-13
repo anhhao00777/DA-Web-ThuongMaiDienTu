@@ -1,4 +1,4 @@
-@using Microsoft.AspNetCore.Identity
+﻿@using Microsoft.AspNetCore.Identity
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 @{
@@ -31,36 +31,18 @@
                 </div>
             <ul class="navbar-nav ml-n2">
             @if (SignInManager.IsSignedIn(User)) {
-                @if (User.IsInRole("Admin")) {
-                    <li class="nav-item">
-                        <a class="nav-link text-warning font-weight-bold small" href="/Admin/Dashboard">
-                            <i class="fa fa-cogs"></i> Quản trị
-                        </a>
-                    </li>
-                }
                 <li class="nav-item">
-                        <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">
-                            <i class="fa fa-user mr-1"></i>@userName
-                        </a>
+                        <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">@userName</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="#"><i class="fa-solid fa-cart-shopping mr-1"></i>Giỏ hàng (@ViewBag.CartCount)</a>
+                    <a class="nav-link text-body small" href="#"><i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link text-danger small font-weight-bold" href="/Auth/Logout">
-                        <i class="fa fa-sign-out-alt mr-1"></i>Đăng xuất
-                    </a>
+                    <a class="nav-link text-body small" href="/Auth/Logout">Logout</a>
                 </li>
             } else {
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="/Auth/Login">
-                        <i class="fa fa-sign-in-alt mr-1"></i>Đăng nhập
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link text-body small" href="/Auth/Register">
-                        <i class="fa fa-user-plus mr-1"></i>Đăng ký
-                    </a>
+                    <a class="nav-link text-body small" href="/Auth/Login">Login</a>
                 </li>
             }
             </ul>

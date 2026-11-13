@@ -17,11 +17,6 @@ builder.Services.AddIdentity<User, IdentityRole>(options => {
     options.Password.RequireDigit = true;
     options.Password.RequiredLength = 6;
     options.User.RequireUniqueEmail = true;
-
-    // Cấu hình tự động khóa tài khoản khi nhập sai
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5); // Khóa 5 phút
-    options.Lockout.MaxFailedAccessAttempts = 5; // Nhập sai tối đa 5 lần
-    options.Lockout.AllowedForNewUsers = true;
 }).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI()
   .AddErrorDescriber<EcoWebApp.Models.VietnameseIdentityErrorDescriber>();
 
@@ -32,15 +27,10 @@ builder.Services.ConfigureApplicationCookie(options => {
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
 });
-builder.Services.Configure<SecurityStampValidatorOptions>(options => {
-    // Tự động kiểm tra lại quyền và trạng thái tài khoản mỗi 1 phút
-    options.ValidationInterval = TimeSpan.FromMinutes(1);
-});
 builder.Services.AddRazorPages(options => {
     options.Conventions.AddAreaPageRoute("Identity", "/Account/Login", "/Auth/Login");
     options.Conventions.AddAreaPageRoute("Identity", "/Account/Register", "/Auth/Register");
     options.Conventions.AddAreaPageRoute("Identity", "/Account/Logout", "/Auth/Logout");
-    options.Conventions.AddAreaPageRoute("Identity", "/Account/AccessDenied", "/AccessDenied");
 });
 // Add services to the container.
 builder.Services.AddControllersWithViews();
@@ -62,10 +52,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-
-app.MapControllerRoute(
-    name: "areas",
-    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

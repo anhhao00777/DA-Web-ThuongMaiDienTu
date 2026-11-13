@@ -21,13 +21,11 @@ namespace EcoWebApp.Areas.Identity.Pages.Account
     public class LoginModel : PageModel
     {
         private readonly SignInManager<User> _signInManager;
-        private readonly UserManager<User> _userManager;
         private readonly ILogger<LoginModel> _logger;
 
-        public LoginModel(SignInManager<User> signInManager, UserManager<User> userManager, ILogger<LoginModel> logger)
+        public LoginModel(SignInManager<User> signInManager, ILogger<LoginModel> logger)
         {
             _signInManager = signInManager;
-            _userManager = userManager;
             _logger = logger;
         }
 
@@ -63,17 +61,27 @@ namespace EcoWebApp.Areas.Identity.Pages.Account
         /// </summary>
         public class InputModel
         {
-            [Required(ErrorMessage = "Vui lòng nhập địa chỉ email.")]
-            [EmailAddress(ErrorMessage = "Địa chỉ email không hợp lệ.")]
-            [Display(Name = "Email")]
+            /// <summary>
+            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+            ///     directly from your code. This API may change or be removed in future releases.
+            /// </summary>
+            [Required]
+            [EmailAddress]
             public string Email { get; set; }
 
-            [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
+            /// <summary>
+            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+            ///     directly from your code. This API may change or be removed in future releases.
+            /// </summary>
+            [Required]
             [DataType(DataType.Password)]
-            [Display(Name = "Mật khẩu")]
             public string Password { get; set; }
 
-            [Display(Name = "Ghi nhớ đăng nhập?")]
+            /// <summary>
+            ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
+            ///     directly from your code. This API may change or be removed in future releases.
+            /// </summary>
+            [Display(Name = "Remember me?")]
             public bool RememberMe { get; set; }
         }
 
@@ -102,35 +110,12 @@ namespace EcoWebApp.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                // 1. Kiểm tra tài khoản trong hệ thống
-                var user = await _userManager.FindByEmailAsync(Input.Email);
-                if (user != null)
-                {
-                    // Chặn nếu tài khoản đã bị xóa mềm
-                    if (user.IsDeleted)
-                    {
-                        ModelState.AddModelError(string.Empty, "Tài khoản này đã bị xóa hoặc không còn tồn tại trên hệ thống.");
-                        return Page();
-                    }
-
-                    // Chặn nếu tài khoản bị Admin khóa (vô hiệu hóa)
-                    if (!user.IsActive)
-                    {
-                        ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa bởi Quản trị viên.");
-                        return Page();
-                    }
-                }
-
-                // 2. Thực hiện đăng nhập với tính năng tự động khóa khi nhập sai (lockoutOnFailure: true)
-                var result = await _signInManager.PasswordSignInAsync(
-                    Input.Email,
-                    Input.Password,
-                    Input.RememberMe,
-                    lockoutOnFailure: true);//Code "Tạo Session / Cookie"
-
+                // This doesn't count login failures towards account lockout
+                // To enable password failures to trigger account lockout, set lockoutOnFailure: true
+                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
-                    _logger.LogInformation("Người dùng đăng nhập thành công.");
+                    _logger.LogInformation("User logged in.");
                     return LocalRedirect(returnUrl);
                 }
                 if (result.RequiresTwoFactor)
@@ -139,13 +124,12 @@ namespace EcoWebApp.Areas.Identity.Pages.Account
                 }
                 if (result.IsLockedOut)
                 {
-                    _logger.LogWarning("Tài khoản người dùng đã bị khóa do nhập sai nhiều lần.");
-                    ModelState.AddModelError(string.Empty, "Tài khoản tạm thời bị khóa do nhập sai mật khẩu quá 5 lần. Vui lòng thử lại sau 5 phút.");
-                    return Page();
+                    _logger.LogWarning("User account locked out.");
+                    return RedirectToPage("./Lockout");
                 }
                 else
                 {
-                    ModelState.AddModelError(string.Empty, "Email hoặc mật khẩu không chính xác.");
+                    ModelState.AddModelError(string.Empty, "Invalid login attempt.");
                     return Page();
                 }
             }
