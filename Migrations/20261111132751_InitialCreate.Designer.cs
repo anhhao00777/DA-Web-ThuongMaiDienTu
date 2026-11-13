@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EcoWebApp.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261111074940_InitialCreate")]
+    [Migration("20261111132751_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
