@@ -35,6 +35,7 @@ namespace EcoWebApp.Controllers {
 
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Profile(UserInput userInput) {
             if (!ModelState.IsValid) {
                 return View(userInput);

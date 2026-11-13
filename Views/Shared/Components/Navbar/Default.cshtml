@@ -34,9 +34,17 @@
                 <li class="nav-item">
                         <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">@userName</a>
                 </li>
+					@if (User.IsInRole("Admin")) {
+						<li class="nav-item">
+							<a class="nav-link text-body small" href="/Admin/Dashboard">Admin Dashboard</a>
+						</li>
+					} else{
+                    
+
                 <li class="nav-item">
                     <a class="nav-link text-body small" href="#"><i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)</a>
                 </li>
+                    }
                 <li class="nav-item">
                     <a class="nav-link text-body small" href="/Auth/Logout">Logout</a>
                 </li>
