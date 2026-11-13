@@ -17,82 +17,80 @@ Cơ sở dữ liệu được thiết kế đạt **Dạng chuẩn 3 (3NF)** nh�
 
 ### 2.1. Bảng `Users` (Người dùng)
 Lưu trữ thông tin tài khoản của khách hàng và quản trị viên.
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã người dùng
-Email	Varchar(225)		NOT NULL	Email định danh đăng nhập (Max 150 ký tự)
-PasswordHash	Nvarchar(225)		NOT NULL	Mật khẩu đã mã hóa Hash (Max 255 ký tự) 
-FullName	Nvarchar(100)		NULL	Họ và tên hiển thị (Max 100 ký tự)
-Phone	Varchar(20)		NULL	Số điện thoại liên hệ (Max 20 ký tự)
-Address	Nvarchar(225)		NULL	Địa chỉ nhận hàng mặc định
-Role	Varchar(20)		NOT NULL,DEFAULT `'customer'`	Vai trò (`'customer'`, `'admin'`)
-IsActive	BOOLEAN		DEFAULT “true”	Trạng thái hoạt động tài khoản
-IsDeleted	BOOLEAN		DEFAULT `false`	Đánh dấu xóa mềm (Soft delete)
-CreatedAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP	Thời gian tạo tài khoản
+| Tên Cột |	Kiểu dữ liệu	| Khóa |	Ràng buộc/ Giá trị mặc định	| Mô tả chi tiết |
+| -- | -- | -- | -- | -- |
+| Id	| Int	| PK | AUTO_INCREMENT |	Mã người dùng |
+| Email	| Varchar(225)	| |	NOT NULL	| Email định danh đăng nhập (Max 150 ký tự) |
+| PasswordHash |	Nvarchar(225) |	|	NOT NULL	| Mật khẩu đã mã hóa Hash (Max 255 ký tự)  |
+| FullName	| Nvarchar(100)	| |	NULL	| Họ và tên hiển thị (Max 100 ký tự) |
+| Phone	| Varchar(20)	| |	NULL	| Số điện thoại liên hệ (Max 20 ký tự) |
+| Address	| Nvarchar(225)	|	| NULL	| Địa chỉ nhận hàng mặc định |
+| Role |	Varchar(20)	| |	NOT NULL,DEFAULT `'customer'`	| Vai trò (`'customer'`, `'admin'`) |
+| IsActive	| BOOLEAN | |		DEFAULT “true”	 | Trạng thái hoạt động tài khoản |
+| IsDeleted	| BOOLEAN	| |	DEFAULT `false`	| Đánh dấu xóa mềm (Soft delete) |
+| CreatedAt	| TIMESTAMP	|	| DEFAULT `CURRENT_TIMESTAMP	| Thời gian tạo tài khoản |
 
 
 ### 2.2. Bảng `Categories` (Danh mục sách)
 Quản lý các thể loại / danh mục phân loại sách.
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã danh mục
-Name	Nvarchar(100)		UNIQUE,NOT NULL	Tên danh mục sách (Max 100 ký tự)
-Description	Nvarchar(500)		NULL	Mô tả chi tiết danh mục
-IsDeleted	BOOLEAN		DEFAULT `false`	Đánh dấu xóa mềm 
-CreatedAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP	Thời gian tạo danh mục
+| Tên Cột | Kiểu dữ liệu | Khóa | Ràng buộc / Giá trị mặc định | Mô tả chi tiết |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `Int` | `PK` | `AUTO_INCREMENT` | Mã danh mục |
+| `Name` | `Nvarchar(100)` | | `UNIQUE`, `NOT NULL` | Tên danh mục sách (Max 100 ký tự) |
+| `Description` | `Nvarchar(500)` | | `NULL` | Mô tả chi tiết danh mục |
+| `IsDeleted` | `BOOLEAN` | | `DEFAULT false` | Đánh dấu xóa mềm |
+| `CreatedAt` | `TIMESTAMP` | | `DEFAULT CURRENT_TIMESTAMP` | Thời gian tạo danh mục |
 
 ### 2.3. Bảng `Products` (Sách / Sản phẩm)
 Quản lý thông tin chi tiết từng đầu sách được niêm yết bán.
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã sản phẩm
-CategoryId	Int	FK	NOT NULL, Tham chiếu `Categories(Id)’	Mã danh mục thuộc về
-Name	Nvarchar(200)		NULL	Tên sách (Max 200 ký tự)
-Author	Nvarchar(100)		NOT NULL	Tên tác giả
-Publisher	Nvarchar(100)		NULL	Tên nhà xuất bản
-Price	DECIMAL(18,2		NOT NULL,**CHECK (`Price` $ \ge 0 $)**	Giá niêm yết ($ \ge 0 $) 
-Stock	Int		NOT NULL,**CHECK (`Stock` $ \ge 0 $)**	Số lượng tồn kho ($ \ge 0 $)
-ImageUrl	VARCHAR(255)		NULL	Đường dẫn ảnh bìa sách
-IsActive	BOOLEAN		DEFAULT `true`	Trạng thái cho phép kinh doanh
-IsDeleted	BOOLEAN		DEFAULT `false`	Đánh dấu xóa mềm 
-CreatedAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP	Thời gian tạo sản phẩm
-
+| Tên Cột | Kiểu dữ liệu | Khóa | Ràng buộc / Giá trị mặc định | Mô tả chi tiết |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `Int` | `PK` | `AUTO_INCREMENT` | Mã sản phẩm |
+| `CategoryId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Categories(Id)` | Mã danh mục thuộc về |
+| `Name` | `Nvarchar(200)` | | `NULL` | Tên sách (Max 200 ký tự) |
+| `Author` | `Nvarchar(100)` | | `NOT NULL` | Tên tác giả |
+| `Publisher` | `Nvarchar(100)` | | `NULL` | Tên nhà xuất bản |
+| `Price` | `DECIMAL(18,2)` | | `NOT NULL`, **CHECK (`Price` $\ge 0$)** | Giá niêm yết ($\ge 0$) |
+| `Stock` | `Int` | | `NOT NULL`, **CHECK (`Stock` $\ge 0$)** | Số lượng tồn kho ($\ge 0$) |
+| `ImageUrl` | `VARCHAR(255)` | | `NULL` | Đường dẫn ảnh bìa sách |
+| `IsActive` | `BOOLEAN` | | `DEFAULT true` | Trạng thái cho phép kinh doanh |
+| `IsDeleted` | `BOOLEAN` | | `DEFAULT false` | Đánh dấu xóa mềm |
+| `CreatedAt` | `TIMESTAMP` | | `DEFAULT CURRENT_TIMESTAMP` | Thời gian tạo sản phẩm |
 ### 2.4. Bảng `Orders` (Đơn hàng)
 Lưu thông tin giao dịch đặt hàng của khách hàng (Thanh toán COD).
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã sản phẩm
-UserId	Int 	FK	NOT NULL,Tham chiếu `Users(Id)`	Khách hàng thực hiện đặt
-CustomerName	Nvarchar(100)		NOT NULL	Tên người nhận tại thời điểm đặt
-Phone	Varchar(20)		NOT NULL	SĐT người nhận tại thời điểm đặt
-Address	Nvarchar(255)		NOT NULL	Địa chỉ giao hàng chốt đơn
-Note	Nvarchar(255)		NULL	Ghi chú đơn hàng từ khách
-TotalAmount	Decimal(18,2)		NOT NULL,**CHECK (`TotalAmount` $ \ge 0 $)**	Tổng tiền đơn hàng
-Status	Varchar(30)		NOT NULL, DEFAULT `'pending'` 	Trạng thái: `pending`, `processing`, `shipping`, `completed`, `cancelled’
-CreateAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP’	Thời điểm đặt hàng
-
-
-
-
-
-
+| Tên Cột | Kiểu dữ liệu | Khóa | Ràng buộc / Giá trị mặc định | Mô tả chi tiết |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `Int` | `PK` | `AUTO_INCREMENT` | Mã đơn hàng |
+| `UserId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Users(Id)` | Khách hàng thực hiện đặt |
+| `CustomerName` | `Nvarchar(100)` | | `NOT NULL` | Tên người nhận tại thời điểm đặt |
+| `Phone` | `Varchar(20)` | | `NOT NULL` | SĐT người nhận tại thời điểm đặt |
+| `Address` | `Nvarchar(255)` | | `NOT NULL` | Địa chỉ giao hàng chốt đơn |
+| `Note` | `Nvarchar(255)` | | `NULL` | Ghi chú đơn hàng từ khách |
+| `TotalAmount` | `Decimal(18,2)` | | `NOT NULL`, **CHECK (`TotalAmount` $\ge 0$)** | Tổng tiền đơn hàng |
+| `Status` | `Varchar(30)` | | `NOT NULL`, `DEFAULT 'pending'` | Trạng thái: `pending`, `processing`, `shipping`, `completed`, `cancelled` |
+| `CreateAt` | `TIMESTAMP` | | `DEFAULT CURRENT_TIMESTAMP` | Thời điểm đặt hàng |
 
 ### 2.5. Bảng `OrderItems` (Chi tiết đơn hàng)
 Lưu trữ danh sách từng mặt hàng trong đơn hàng (Quan hệ n-n giữa `Orders` và `Products`).
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã dòng chi tiết
-OrderId	Int	FK	NOT NULL, Tham chiếu `Orders(Id)`	Thuộc đơn hàng nào
-ProductId	Int	FK	NOT NULL, Tham chiếu `Products(Id)`	Mã sản phẩm được mua
-Quantity	Int		NOT NULL, **CHECK (`Quantity` $ \ge 1 $)**	Số lượng mua (Tối thiểu là $1$
-Price	DECIMAL(18,2)		NOT NULL, **CHECK (`Price` $ \ge 0 $)**	Giá bán **tại thời điểm mua**
-CreatedAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP	Thời gian tạo danh mục
+| Tên Cột | Kiểu dữ liệu | Khóa | Ràng buộc / Giá trị mặc định | Mô tả chi tiết |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `Int` | `PK` | `AUTO_INCREMENT` | Mã dòng chi tiết |
+| `OrderId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Orders(Id)` | Thuộc đơn hàng nào |
+| `ProductId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Products(Id)` | Mã sản phẩm được mua |
+| `Quantity` | `Int` | | `NOT NULL`, **CHECK (`Quantity` $\ge 1$)** | Số lượng mua (Tối thiểu là $1$) |
+| `Price` | `DECIMAL(18,2)` | | `NOT NULL`, **CHECK (`Price` $\ge 0$)** | Giá bán **tại thời điểm mua** |
+| `CreatedAt` | `TIMESTAMP` | | `DEFAULT CURRENT_TIMESTAMP` | Thời gian tạo chi tiết đơn hàng |
 
 ### 2.6. Bảng `CartItems` (Giỏ hàng)
 Lưu thông tin sản phẩm tạm thời trong giỏ hàng của từng khách hàng.
-Tên Cột	Kiểu dữ liệu	Khóa	Ràng buộc/ Giá trị mặc định	Mô tả chi tiết
-Id	Int	PK	AUTO_INCREMENT	Mã dòng giỏ hàng
-UserId	Int	FK	NOT NULL, Tham chiếu `Users(Id)`	Chủ sở hữu giỏ hàng
-ProductId	Int	FK	NOT NULL, Tham chiếu `Products(Id)`	Sản phẩm trong giỏ
-Quantity	Int		NOT NULL, **CHECK (`Quantity` $ \ge 1 $)**	Số lượng chọn (Tối thiểu là $1$)
-Price	DECIMAL(18,2)		NOT NULL, **CHECK (`Price` $ \ge 0 $)**	Giá bán **tại thời điểm mua**
-CreatedAt	TIMESTAMP		DEFAULT `CURRENT_TIMESTAMP	Thời điểm thêm vào giỏ
-
+| Tên Cột | Kiểu dữ liệu | Khóa | Ràng buộc / Giá trị mặc định | Mô tả chi tiết |
+| :--- | :--- | :--- | :--- | :--- |
+| `Id` | `Int` | `PK` | `AUTO_INCREMENT` | Mã dòng giỏ hàng |
+| `UserId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Users(Id)` | Chủ sở hữu giỏ hàng |
+| `ProductId` | `Int` | `FK` | `NOT NULL`, Tham chiếu `Products(Id)` | Sản phẩm trong giỏ |
+| `Quantity` | `Int` | | `NOT NULL`, **CHECK (`Quantity` $\ge 1$)** | Số lượng chọn (Tối thiểu là $1$) |
+| `Price` | `DECIMAL(18,2)` | | `NOT NULL`, **CHECK (`Price` $\ge 0$)** | Giá bán **tại thời điểm mua** |
+| `CreatedAt` | `TIMESTAMP` | | `DEFAULT CURRENT_TIMESTAMP` | Thời điểm thêm vào giỏ |
 * **Ràng buộc Composite Unique:** `UNIQUE(UserId, ProductId)` — Đảm bảo mỗi sản phẩm chỉ xuất hiện 1 lần trong giỏ hàng của một người dùng (cộng dồn số lượng nếu thêm lại).
 
 ---
