@@ -1,4 +1,4 @@
-﻿using EcoWebApp.Models;
+using EcoWebApp.Models;
 using Microsoft.AspNetCore.Identity;
 namespace EcoWebApp.Data {
     public static class DataSeeder {

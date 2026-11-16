@@ -14,16 +14,16 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 builder.Services.AddIdentity<User, IdentityRole>(options => {
     options.SignIn.RequireConfirmedAccount = false; //  email
-    options.Password.RequireDigit = true;
+    options.Password.RequireDigit = false;
+    options.Password.RequireUppercase = false;
     options.Password.RequiredLength = 6;
     options.User.RequireUniqueEmail = true;
-}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI()
-  .AddErrorDescriber<EcoWebApp.Models.VietnameseIdentityErrorDescriber>();
+}).AddRoles<IdentityRole>().AddEntityFrameworkStores<ApplicationDbContext>().AddDefaultTokenProviders().AddDefaultUI();
 
 builder.Services.ConfigureApplicationCookie(options => {
     options.LoginPath = "/Login";
     options.LogoutPath = "/Logout";
-    options.AccessDeniedPath = "/AccessDenied";
+    options.AccessDeniedPath = "/Home/";
     options.SlidingExpiration = true;
     options.ExpireTimeSpan = TimeSpan.FromDays(14);
 });
@@ -57,6 +57,11 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+app.MapAreaControllerRoute(
+    name: "admin",
+    areaName: "Admin",
+    pattern: "Admin/{controller=Dashboard}/{action=Index}/{id?}")
+    .WithStaticAssets();
 app.MapRazorPages();
 
 
@@ -64,6 +69,9 @@ using (var scope = app.Services.CreateScope()) {
     var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+
+
     await DataSeeder.SeedData(context, userManager, roleManager);
 
 }

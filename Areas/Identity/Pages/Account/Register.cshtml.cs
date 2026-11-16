@@ -140,9 +140,20 @@ namespace EcoWebApp.Areas.Identity.Pages.Account
                         return LocalRedirect(returnUrl);
                     }
                 }
-                foreach (var error in result.Errors)
+               foreach (var error in result.Errors)
                 {
-                    ModelState.AddModelError(string.Empty, error.Description);
+                    var message = error.Code switch
+                    {
+                        "DuplicateUserName" or "DuplicateEmail" => "Email này đã được đăng ký.",
+                        "PasswordTooShort" => "Mật khẩu phải có ít nhất 6 ký tự.",
+                        "PasswordRequiresNonAlphanumeric" => "Mật khẩu cần ít nhất 1 ký tự đặc biệt (@, #, $...).",
+                        "PasswordRequiresDigit" => "Mật khẩu cần ít nhất 1 chữ số (0-9).",
+                        "PasswordRequiresLower" => "Mật khẩu cần ít nhất 1 chữ thường (a-z).",
+                        "PasswordRequiresUpper" => "Mật khẩu cần ít nhất 1 chữ hoa (A-Z).",
+                        _ => "Đăng ký thất bại, vui lòng thử lại."
+                    };
+
+                    ModelState.AddModelError(string.Empty, message);
                 }
             }
 
