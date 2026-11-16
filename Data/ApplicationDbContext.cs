@@ -23,6 +23,11 @@ namespace EcoWebApp.Data
 
             modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
             modelBuilder.Entity<Category>().HasQueryFilter(p => !p.IsDeleted);
+
+            modelBuilder.Entity<Category>().HasMany(c => c.Products)
+                .WithOne(p => p.Category)
+                .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

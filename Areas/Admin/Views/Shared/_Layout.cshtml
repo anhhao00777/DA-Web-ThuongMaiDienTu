@@ -30,28 +30,8 @@
     </header>
     <div class="container-fluid">
         <div class="container-fluid row no-gutters">
-            <nav class="col-md-3 col-lg-2 bg-light border-right min-vh-100" aria-label="Administrator navigation">
-                <div class="p-3">
-                    <h6 class="text-uppercase text-muted">Navigation</h6>
-                    <ul class="nav nav-pills flex-column">
-                        <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" href="#">Users</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" href="#">Products</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" href="#">Orders</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" href="#">Reports</a></li>
-                        <li class="nav-item"><a class="nav-link text-dark" href="#">Settings</a></li>
-                    </ul>
-                </div>
-            </nav>
+			<partial name="Partials/Sidebar" />
             <main class="col-md-9 col-lg-10 p-4">
-                <div class="d-flex justify-content-between align-items-center mb-4">
-                    <div>
-                        <h1 class="h3 mb-1">Dashboard</h1>
-                        <p class="text-muted mb-0">Overview of your store</p>
-                    </div>
-                    <button type="button" class="btn btn-primary">Create report</button>
-                </div>
-
                 @RenderBody()
             </main>
         </div>
