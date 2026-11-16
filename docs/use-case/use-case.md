@@ -1,4 +1,8 @@
 # Đăc tả Use Case
+(*) E: luồng ngoại lệ. 
+vd:
+- 4-E1: luồng ngoại lệ của dòng số 4, lỗi đầu tiên.
+- 4-E2: luồng ngoại lệ của dòng số 4, lỗi thứ 2.
 ## I. Đăng Nhập:
 | Use Case ID | TM_04a|
 | --- | --- |
@@ -6,8 +10,9 @@
 | Tác nhân  | Khách vãng lai. <br>Khách hàng <br>Quản trị viên.  |
 | Điều kiện <br>tiên quyết  | Khách hàng có tài khoản.|
 | Luồng chính  | 1. Người dùng vào trang đăng nhập. <br>2. Hệ thống hiển thị giao diện  và form đăng nhập. <br>3. Người dùng nhập tài khoản, mật khẩu và nhấn nút 'Đăng nhập'. <br>4. Hệ thống kiểm tra tài khoản. <br>5. Hệ thống chuyển trang theo vai trò của người dùng.|
-| Luồng phụ  | 2-E1. Người dùng có tài khoản nhưng bị khóa, chọn đăng ký tạo tào khoản mói, sau đó quay lại trang đăng nhập.  |
+| Luồng phụ  | 2a. Người dùng có tài khoản nhưng bị khóa, chọn đăng ký tạo tào khoản mói, sau đó quay lại trang đăng nhập.  |
 | Luồng <br>ngoại lệ  | 4-E1. Hệ thống hiển thị thông báo lỗi do tài khoản/mật khẩu không hợp lệ hoặc tài khoản bị khóa, hê thống yêu cầu nhập lại. |
+
 
 
 ## II. Đặt Hàng:
