@@ -17,7 +17,7 @@
 | TV2 | Võ Thi Thanh Phương | 0306241389 | BE 1 – Backend 1 | 0306241389@caothang.edu.vn | Xác thực, nghiệp vụ chính, TM-04, TM-06 |
 | TV3 | Lê Anh Hào | 0306241360 | FE – Frontend | 0306241360@caothang.edu.vn | Giao diện người dùng, TM-01, TM-02, TM-03 |
 | TV4 | Bùi Lê Ngọc Ngân | 0306241380 | BE 2 – Backend 2 (CSDL) | 0306241380@caothang.edu.vn | ERD, migration, quản trị, TM-11, TM-12 |
-| TV5 | Lê Minh Thành | 0306241407 | GT – Git & Tester | 0306241702@caothang.edu.vn | Quy tắc Git, review PR, kiểm thử, TM-05, TM-07 , TM-13 |
+| TV5 | Lê Minh Thành | 0306241407 | GT – Git & Tester | 0306241407@caothang.edu.vn | Quy tắc Git, review PR, kiểm thử, TM-05, TM-07 , TM-13 |
 
 ## 3. Công nghệ
 
