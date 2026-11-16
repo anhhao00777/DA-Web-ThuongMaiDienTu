@@ -1,0 +1,60 @@
+@model EcoWebApp.Models.ShippingDto
+
+@{
+    ViewData["Title"] = "Xác nhận đặt hàng";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0"><i class="fa fa-truck mr-2"></i>Thông tin giao hàng & Đặt hàng</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-controller="Order" asp-action="ProcessCheckout" method="post">
+                        <!-- Hiển thị thông báo lỗi chung nếu có (ví dụ: Giỏ hàng trống, Hết hàng) -->
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="CustomerName" class="form-label font-weight-bold">Họ và tên người nhận</label>
+                            <input asp-for="CustomerName" class="form-control" placeholder="Nhập họ và tên đầy đủ" />
+                            <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="PhoneNumber" class="form-label font-weight-bold">Số điện thoại</label>
+                            <input asp-for="PhoneNumber" class="form-control" placeholder="Ví dụ: 0912345678" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Address" class="form-label font-weight-bold">Địa chỉ nhận hàng</label>
+                            <input asp-for="Address" class="form-control" placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" />
+                            <span asp-validation-for="Address" class="text-danger small"></span>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label asp-for="Note" class="form-label font-weight-bold">Ghi chú (Tùy chọn)</label>
+                            <textarea asp-for="Note" class="form-control" rows="3" placeholder="Ghi chú thêm về đơn hàng hoặc thời gian giao hàng mong muốn"></textarea>
+                            <span asp-validation-for="Note" class="text-danger small"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary">
+                                <i class="fa fa-arrow-left mr-1"></i> Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                <i class="fa fa-check mr-1"></i> Xác nhận Đặt hàng
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

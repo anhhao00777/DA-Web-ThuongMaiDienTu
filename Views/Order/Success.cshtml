@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 text-center">
+            <div class="card shadow-sm border-0 py-5 px-4">
+                <div class="card-body">
+                    <div class="text-success mb-4">
+                        <i class="fa fa-check-circle" style="font-size: 72px;"></i>
+                    </div>
+                    <h2 class="font-weight-bold text-success mb-3">Đặt hàng thành công!</h2>
+                    <p class="text-muted mb-4">
+                        Cảm ơn bạn đã mua hàng tại cửa hàng của chúng tôi.<br />
+                        Mã đơn hàng của bạn là: <span class="badge badge-primary px-3 py-2 text-white font-weight-bold" style="font-size: 1rem;">#@ViewBag.OrderId</span>
+                    </p>
+                    <p class="small text-secondary mb-4">
+                        Chúng tôi sẽ xử lý đơn hàng và liên hệ với bạn trong thời gian sớm nhất.
+                    </p>
+                    <div class="d-flex justify-content-center gap-3">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-primary px-4">
+                            <i class="fa fa-home mr-1"></i> Về trang chủ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
