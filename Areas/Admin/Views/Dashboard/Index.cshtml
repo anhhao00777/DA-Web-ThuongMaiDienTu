@@ -1,8 +1,41 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+	ViewData["Title"] = "Admin Dashboard";
 }
 
-<h1>Admin Dashboard</h1>
-<h2>Welcome, Admin!</h2>
+<div class="row">
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Total users</h2><p class="h3 mb-0">1,248</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Orders</h2><p class="h3 mb-0">326</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Products</h2><p class="h3 mb-0">84</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Revenue</h2><p class="h3 mb-0">$12,580</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<section class="card shadow-sm">
+	<div class="card-header bg-white"><h2 class="h5 mb-0">Recent activity</h2></div>
+	<div class="card-body">
+		<p class="text-muted mb-0">Recent orders, user updates, and store activity will appear here.</p>
+	</div>
+</section>

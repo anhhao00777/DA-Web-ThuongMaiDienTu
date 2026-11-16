@@ -15,12 +15,12 @@ namespace EcoWebApp.Data {
                 }
 
                 var user1 = new User {
-                    UserName = "user1",
+                    UserName = "user1@example.com",
                     Email = "user1@example.com",
                     FullName = "John Doe",
                 };
                 var admin = new User {
-                    UserName = "admin",
+                    UserName = "admin@gmail.com",
                     Email = "admin@gmail.com",
                     FullName = "Administrator"
                 };

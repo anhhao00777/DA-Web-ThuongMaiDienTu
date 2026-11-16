@@ -1,0 +1,69 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>@ViewData["Title"] - EcoWebApp</title>
+    <!-- Favicon -->
+    <link href="img/favicon.ico" rel="icon">
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css" integrity="..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
+
+    <!-- Customized Bootstrap Stylesheet -->
+    <link href="~/css/style.css" rel="stylesheet">
+</head>
+
+<body>
+    <header class="navbar navbar-dark bg-dark shadow-sm">
+        <a class="navbar-brand font-weight-bold" href="#">EcoWeb Admin</a>
+        <div class="text-light">Administrator</div>
+    </header>
+    <div class="container-fluid">
+        <div class="container-fluid row no-gutters">
+            <nav class="col-md-3 col-lg-2 bg-light border-right min-vh-100" aria-label="Administrator navigation">
+                <div class="p-3">
+                    <h6 class="text-uppercase text-muted">Navigation</h6>
+                    <ul class="nav nav-pills flex-column">
+                        <li class="nav-item"><a class="nav-link active" href="#">Dashboard</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="#">Users</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="#">Products</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="#">Orders</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="#">Reports</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" href="#">Settings</a></li>
+                    </ul>
+                </div>
+            </nav>
+            <main class="col-md-9 col-lg-10 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h1 class="h3 mb-1">Dashboard</h1>
+                        <p class="text-muted mb-0">Overview of your store</p>
+                    </div>
+                    <button type="button" class="btn btn-primary">Create report</button>
+                </div>
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <vc:footer></vc:footer>
+
+    <a href="#" class="btn btn-primary btn-square back-to-top"><i class="fa fa-arrow-up"></i></a>
+
+
+    <partial name="Partials/Scripts" />
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

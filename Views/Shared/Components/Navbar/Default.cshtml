@@ -42,7 +42,9 @@
                     
 
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="#"><i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)</a>
+                    <a class="nav-link text-body small" asp-controller="Cart" asp-action="Index">
+                        <i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)
+                    </a>
                 </li>
                     }
                 <li class="nav-item">
