@@ -11,11 +11,11 @@
             <li class="nav-item"><a class="nav-link @(action == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li>
             <li class="nav-item"><a class="nav-link @(action == "CategoryManager" ? "active" : "")" asp-area="Admin" asp-controller="CategoryManager" asp-action="Index">Categories</a></li>
             <li class="nav-item"><a class="nav-link @(action == "Users" ? "active" : "")" asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a></li>
-            <li class="nav-item"><a class="nav-link @(action == "Products" ? "active" : "")" asp-area="Admin" asp-controller="Products" asp-action="Index">Products</a></li>
+            <li class="nav-item"><a class="nav-link @(action == "Products" ? "active" : "")" asp-area="Admin" asp-controller="ProductManager" asp-action="Index">Products</a></li>
             <li class="nav-item"><a class="nav-link @(action == "Orders" ? "active" : "")" asp-area="Admin" asp-controller="Orders" asp-action="Index">Orders</a></li>
             <li class="nav-item"><a class="nav-link @(action == "Reports" ? "active" : "")" asp-area="Admin" asp-controller="Reports" asp-action="Index">Reports</a></li>
             <li class="nav-item"><a class="nav-link @(action == "Settings" ? "active" : "")" asp-area="Admin" asp-controller="Settings" asp-action="Index">Settings</a></li>
-            <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home page</a></li>
+            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Home page</a></li>
         </ul>
     </div>
 </nav>
