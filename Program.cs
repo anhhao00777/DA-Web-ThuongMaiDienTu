@@ -72,7 +72,20 @@ using (var scope = app.Services.CreateScope()) {
     var userManager = scope.ServiceProvider.GetRequiredService<UserManager<User>>();
     var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-
+    List<Product> products = new List<Product> {};
+    for (int i = 1; i <= 100; i++) {
+        products.Add(new Product {
+            Name = $"Product {i}",
+            Description = $"Description for Product {i}",
+            ImageUrl = "https://images5.alphacoders.com/134/thumbbig-1345122.webp",
+            Price = 10.99m + i,
+            CategoryId = (i % 6) + 1,
+            Stock = i * 2,
+            CreatedAt = DateTime.Now.AddDays(-i)
+        });
+    }
+    context.Products.AddRange(products);
+    context.SaveChanges();
 
     await DataSeeder.SeedData(context, userManager, roleManager);
 

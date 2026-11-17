@@ -3,8 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using EcoWebApp.Models;
 using EcoWebApp.Data;
+using Microsoft.AspNetCore.Authorization;
 
 [Area("Admin")]
+[Authorize(Roles = "Admin")]
 public class CategoryManagerController : Controller
 {
     private readonly ApplicationDbContext _context;
