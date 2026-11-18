@@ -15,12 +15,12 @@ namespace EcoWebApp.Data {
                 }
 
                 var user1 = new User {
-                    UserName = "user1",
+                    UserName = "user1@example.com",
                     Email = "user1@example.com",
                     FullName = "John Doe",
                 };
                 var admin = new User {
-                    UserName = "admin",
+                    UserName = "admin@gmail.com",
                     Email = "admin@gmail.com",
                     FullName = "Administrator"
                 };
@@ -29,6 +29,7 @@ namespace EcoWebApp.Data {
                 await userManager.CreateAsync(user1, "Password1!");
                 await userManager.CreateAsync(admin, "AdminPassword1!");
                 await userManager.AddToRoleAsync(admin, "Admin");
+                await userManager.AddToRoleAsync(user1, "User");
 
                 List<Category> categories = new List<Category> {
                     new Category { Name = "Fantasy" },

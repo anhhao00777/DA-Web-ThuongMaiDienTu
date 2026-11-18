@@ -10,7 +10,6 @@ namespace EcoWebApp.Data
         }
 
         // Khai báo các bảng trong CSDL
-
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
         public DbSet<CartItem> CartItems { get; set; }
@@ -21,6 +20,14 @@ namespace EcoWebApp.Data
         {
             base.OnModelCreating(modelBuilder);
             // Các thiết lập ràng buộc nâng cao (nếu cần) có thể viết ở đây bằng Fluent API
+
+            modelBuilder.Entity<Product>().HasQueryFilter(p => !p.IsDeleted);
+            modelBuilder.Entity<Category>().HasQueryFilter(p => !p.IsDeleted);
+
+            modelBuilder.Entity<Category>().HasMany(c => c.Products)
+                .WithOne(p => p.Category)
+                .HasForeignKey(p => p.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

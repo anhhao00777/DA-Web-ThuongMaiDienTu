@@ -1,0 +1,46 @@
+@model EcoWebApp.Models.ProductSearchViewModel
+
+@{
+    ViewData["Title"] = "Search" + (string.IsNullOrEmpty(Model.SearchInput.Keyword) ? "" : $" - {Model.SearchInput.Keyword}");
+}
+
+<partial name="Partials/SearchControl" model="Model" />
+
+<div class="row mt-3">
+    <div class="col-12">
+
+        <partial name="Partials/PageControl" model="Model" />
+
+    </div>
+</div>
+
+
+<div class="row">
+    <div class="col-12">
+        <div class="section-title">
+            <h2 class="h5 m-0 text-uppercase font-weight-bold">Products: @Model.Results.Count</h2>
+        </div>
+    </div>
+
+    @if (Model.Results.Count == 0)
+    {
+        <div class="col-12">
+            <div class="alert alert-info" role="status">No products match your search.</div>
+        </div>
+    }
+    else
+    {
+        @foreach (var product in Model.Results)
+        {
+            <partial name="Partials/ProductItem" model="product" />
+        }
+    }
+</div>
+
+<div class="row mt-3">
+    <div class="col-12">
+
+            <partial name="Partials/PageControl" model="Model" />
+
+    </div>
+</div>

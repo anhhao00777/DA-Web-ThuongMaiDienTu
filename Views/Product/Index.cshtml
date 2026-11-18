@@ -85,7 +85,7 @@
                         </div>
                         <div class="d-flex flex-wrap">
                             <button type="submit" class="btn btn-primary px-4 mr-2 mb-2"
-                                    asp-controller="Product" asp-action="AddToCart" asp-route-id="@Model.Id"
+                                    asp-controller="Cart" asp-action="AddToCart" asp-route-id="@Model.Id"
                                     disabled="@(Model.Stock <= 0)">
                                 <i class="fa fa-shopping-cart mr-2" aria-hidden="true"></i>Add to cart
                             </button>
