@@ -19,125 +19,178 @@ namespace EcoWebApp.Controllers
             _userManager = userManager;
         }
 
+        // GET: /Order/Checkout?selectedIds=1&selectedIds=2&...
         [HttpGet]
-        public async Task<IActionResult> Checkout()
+        public async Task<IActionResult> Checkout([FromQuery] List<int>? selectedIds)
         {
-            // Lấy thông tin user hiện tại để điền sẵn vào form nếu có
-            var user = await _userManager.GetUserAsync(User);
-            var shippingDto = new ShippingDto
+            var user   = await _userManager.GetUserAsync(User);
+            var userId = user?.Id;
+
+            var query = _context.CartItems
+                .Include(c => c.Product)
+                .Where(c => c.UserId == userId);
+
+            List<CartItem> cartItems;
+            List<int> resolvedSelectedIds;
+
+            if (selectedIds != null && selectedIds.Any())
             {
-                CustomerName = user?.FullName ?? string.Empty,
-                PhoneNumber = user?.Phone ?? string.Empty,
-                Address = user?.Address ?? string.Empty
+                cartItems = await query
+                    .Where(c => selectedIds.Contains(c.Id))
+                    .ToListAsync();
+                resolvedSelectedIds = selectedIds;
+            }
+            else
+            {
+                cartItems = await query.ToListAsync();
+                resolvedSelectedIds = cartItems.Select(c => c.Id).ToList();
+            }
+
+            if (!cartItems.Any())
+            {
+                TempData["ErrorMessage"] = "Vui lòng chọn ít nhất một sản phẩm để đặt hàng.";
+                return RedirectToAction("Index", "Cart");
+            }
+
+            var vm = new CheckoutViewModel
+            {
+                ShippingInfo = new ShippingDto
+                {
+                    CustomerName = user?.FullName ?? string.Empty,
+                    PhoneNumber  = user?.Phone    ?? string.Empty,
+                    Address      = user?.Address  ?? string.Empty
+                },
+                CartItems   = cartItems,
+                SelectedIds = resolvedSelectedIds
             };
 
-            return View(shippingDto);
+            return View(vm);
         }
 
+        // POST: /Order/ProcessCheckout
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProcessCheckout(ShippingDto shippingInfo)
+        public async Task<IActionResult> ProcessCheckout(CheckoutViewModel vm)
         {
+            var shippingInfo = vm.ShippingInfo;
+            var selectedIds  = vm.SelectedIds ?? new List<int>();
+
+            // Chỉ giữ lỗi validation của ShippingInfo
+            var keysToRemove = ModelState.Keys
+                .Where(k => !k.StartsWith("ShippingInfo") && k != string.Empty)
+                .ToList();
+            foreach (var key in keysToRemove)
+                ModelState.Remove(key);
+
             if (!ModelState.IsValid)
             {
-                return View("Checkout", shippingInfo);
+                await ReloadCartItemsForVm(vm, selectedIds);
+                return View("Checkout", vm);
             }
 
             var userId = _userManager.GetUserId(User);
             if (string.IsNullOrEmpty(userId))
-            {
                 return Challenge();
-            }
 
-            // ==========================================
-            // BẮT ĐẦU TRANSACTION TRỰC TIẾP TRONG CONTROLLER
-            // ==========================================
             using var transaction = await _context.Database.BeginTransactionAsync();
             try
             {
-                // 1. Đọc giỏ hàng (Cart) và danh sách sản phẩm (CartItems)
-                var cartItems = await _context.CartItems
+                var query = _context.CartItems
                     .Include(c => c.Product)
-                    .Where(c => c.UserId == userId)
-                    .ToListAsync();
+                    .Where(c => c.UserId == userId);
+
+                List<CartItem> cartItems;
+                if (selectedIds.Any())
+                    cartItems = await query.Where(c => selectedIds.Contains(c.Id)).ToListAsync();
+                else
+                    cartItems = await query.ToListAsync();
 
                 if (!cartItems.Any())
                 {
-                    ModelState.AddModelError("", "Giỏ hàng của bạn đang trống.");
-                    return View("Checkout", shippingInfo);
+                    ModelState.AddModelError(string.Empty, "Giỏ hàng của bạn đang trống hoặc các sản phẩm đã bị xóa.");
+                    await ReloadCartItemsForVm(vm, selectedIds);
+                    return View("Checkout", vm);
                 }
 
                 decimal totalAmount = 0;
                 var orderItems = new List<OrderItem>();
 
-                // 2. Kiểm tra tồn kho & Chuẩn bị Order_Items
                 foreach (var item in cartItems)
                 {
                     if (item.Product == null)
                     {
                         await transaction.RollbackAsync();
-                        ModelState.AddModelError("", "Sản phẩm không hợp lệ hoặc đã bị xóa.");
-                        return View("Checkout", shippingInfo);
+                        ModelState.AddModelError(string.Empty, "Một sản phẩm trong giỏ hàng không còn tồn tại.");
+                        await ReloadCartItemsForVm(vm, selectedIds);
+                        return View("Checkout", vm);
                     }
 
                     if (item.Product.Stock < item.Quantity)
                     {
-                        // Kho không đủ -> Hủy transaction ngay lập tức
                         await transaction.RollbackAsync();
-                        ModelState.AddModelError("", $"Sản phẩm '{item.Product.Name}' chỉ còn {item.Product.Stock} trong kho.");
-                        return View("Checkout", shippingInfo);
+                        ModelState.AddModelError(string.Empty,
+                            $"Sản phẩm \"{item.Product.Name}\" chỉ còn {item.Product.Stock} trong kho.");
+                        await ReloadCartItemsForVm(vm, selectedIds);
+                        return View("Checkout", vm);
                     }
 
-                    // Tính tổng tiền
                     totalAmount += item.Quantity * item.Product.Price;
-
-                    // Tạo OrderItem
                     orderItems.Add(new OrderItem
                     {
                         ProductId = item.ProductId,
-                        Quantity = item.Quantity,
-                        Price = item.Product.Price
+                        Quantity  = item.Quantity,
+                        Price     = item.Product.Price
                     });
-
-                    // Trừ kho
                     item.Product.Stock -= item.Quantity;
                 }
 
-                // 3. Tạo đơn hàng mới
                 var newOrder = new Order
                 {
-                    UserId = userId,
+                    UserId       = userId,
                     CustomerName = shippingInfo.CustomerName,
-                    Address = shippingInfo.Address,
-                    Phone = shippingInfo.PhoneNumber,
-                    Note = shippingInfo.Note,
-                    TotalAmount = totalAmount,
-                    Status = "Pending",
-                    CreatedAt = DateTime.UtcNow,
-                    OrderItems = orderItems
+                    Address      = shippingInfo.Address,
+                    Phone        = shippingInfo.PhoneNumber,
+                    Note         = shippingInfo.Note,
+                    TotalAmount  = totalAmount,
+                    Status       = "Pending",
+                    CreatedAt    = DateTime.UtcNow,
+                    OrderItems   = orderItems
                 };
 
                 await _context.Orders.AddAsync(newOrder);
-                _context.CartItems.RemoveRange(cartItems); // Xóa giỏ hàng sau khi đặt thành công
+                _context.CartItems.RemoveRange(cartItems);
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                // Đặt hàng thành công -> Chuyển hướng tới trang thông báo
                 return RedirectToAction("Success", new { orderId = newOrder.Id });
             }
             catch (Exception)
             {
                 await transaction.RollbackAsync();
-                ModelState.AddModelError("", "Đã xảy ra lỗi hệ thống khi đặt hàng. Vui lòng thử lại.");
-                return View("Checkout", shippingInfo);
+                ModelState.AddModelError(string.Empty, "Đã xảy ra lỗi hệ thống khi đặt hàng. Vui lòng thử lại.");
+                await ReloadCartItemsForVm(vm, selectedIds);
+                return View("Checkout", vm);
             }
         }
 
+        // GET: /Order/Success?orderId=X
         [HttpGet]
         public IActionResult Success(int orderId)
         {
             ViewBag.OrderId = orderId;
             return View();
+        }
+
+        // ---- Helper ----
+        private async Task ReloadCartItemsForVm(CheckoutViewModel vm, List<int> selectedIds)
+        {
+            var userId = _userManager.GetUserId(User);
+            var query  = _context.CartItems.Include(c => c.Product).Where(c => c.UserId == userId);
+
+            vm.CartItems   = selectedIds.Any()
+                ? await query.Where(c => selectedIds.Contains(c.Id)).ToListAsync()
+                : await query.ToListAsync();
+            vm.SelectedIds = selectedIds;
         }
     }
 }
