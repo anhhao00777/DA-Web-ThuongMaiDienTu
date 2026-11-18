@@ -1,6 +1,8 @@
-﻿
+﻿@model IEnumerable<EcoWebApp.Models.CartItem>
+
 @{
     ViewData["Title"] = "Shopping Cart";
+    decimal totalAmount = Model?.Sum(item => (item.Product?.Price ?? 0) * item.Quantity) ?? 0;
 }
 
 <div class="container my-4">
@@ -11,33 +13,79 @@
         </a>
     </div>
 
-    <div class="card border-0 shadow-sm">
+    @if (TempData["Error"] != null) {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    @if (TempData["Success"] != null) {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
         <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th scope="col" class="align-middle text-center" style="width: 48px;">
-                                <input type="checkbox" id="selectAllCartItems" aria-label="Select all items">
-                            </th>
-                            <th scope="col" class="align-middle">Product</th>
-                            <th scope="col" class="align-middle text-center" style="min-width: 140px;">Quantity</th>
-                            <th scope="col" class="align-middle text-right" style="min-width: 110px;">Price</th>
-                            <th scope="col" class="align-middle text-center" style="width: 110px;">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cartItems">
-						@foreach (var item in Model) {
-							<partial name="Partials/CartItem" model="item" />
-						}
-                    </tbody>
-                </table>
-            </div>
-            <div id="emptyCartMessage" class="text-center text-muted py-5 d-none">
-                Your shopping cart is empty.
-            </div>
+            @if (Model != null && Model.Any()) {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th scope="col" class="align-middle text-center" style="width: 48px;">
+                                    <input type="checkbox" id="selectAllCartItems" checked aria-label="Select all items">
+                                </th>
+                                <th scope="col" class="align-middle">Product</th>
+                                <th scope="col" class="align-middle text-center" style="min-width: 140px;">Quantity</th>
+                                <th scope="col" class="align-middle text-right" style="min-width: 130px;">Price</th>
+                                <th scope="col" class="align-middle text-center" style="width: 110px;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartItems">
+                            @foreach (var item in Model) {
+                                <partial name="Partials/CartItem" model="item" />
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            } else {
+                <div id="emptyCartMessage" class="text-center text-muted py-5">
+                    Your shopping cart is empty.
+                </div>
+            }
         </div>
     </div>
+
+    @if (Model != null && Model.Any()) {
+        <div class="row justify-content-end">
+            <div class="col-md-5 col-lg-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title border-bottom pb-2 mb-3">Cart Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Total Items:</span>
+                            <span class="font-weight-bold">@Model.Sum(x => x.Quantity)</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="h6 mb-0">Total Amount:</span>
+                            <span class="h5 text-primary font-weight-bold mb-0" id="cartTotalAmount">
+                                $@totalAmount.ToString("F2")
+                            </span>
+                        </div>
+                        <a asp-controller="Cart" asp-action="Checkout" class="btn btn-primary btn-block">
+                            Proceed to Checkout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @section Scripts {
@@ -45,24 +93,38 @@
         (function () {
             var selectAll = document.getElementById("selectAllCartItems");
             var cartItems = document.getElementById("cartItems");
-            var emptyCartMessage = document.getElementById("emptyCartMessage");
+            var totalDisplay = document.getElementById("cartTotalAmount");
+
+            if (!selectAll || !cartItems) return;
+
+            function recalculateTotal() {
+                var total = 0;
+                cartItems.querySelectorAll("tr").forEach(function (row) {
+                    var checkbox = row.querySelector(".cart-item-checkbox");
+                    if (checkbox && checkbox.checked) {
+                        var price = parseFloat(row.getAttribute("data-price")) || 0;
+                        var qty = parseInt(row.getAttribute("data-quantity")) || 0;
+                        total += price * qty;
+                    }
+                });
+                if (totalDisplay) {
+                    totalDisplay.textContent = "$" + total.toFixed(2);
+                }
+            }
 
             selectAll.addEventListener("change", function () {
                 cartItems.querySelectorAll(".cart-item-checkbox").forEach(function (checkbox) {
                     checkbox.checked = selectAll.checked;
                 });
+                recalculateTotal();
             });
 
-            cartItems.addEventListener("click", function (event) {
-                var removeButton = event.target.closest(".remove-cart-item");
-                if (!removeButton) {
-                    return;
-                }
-
-                removeButton.closest("tr").remove();
-                if (cartItems.querySelectorAll("tr").length === 0) {
-                    emptyCartMessage.classList.remove("d-none");
-                    selectAll.checked = false;
+            cartItems.addEventListener("change", function (event) {
+                if (event.target.classList.contains("cart-item-checkbox")) {
+                    var allCheckboxes = cartItems.querySelectorAll(".cart-item-checkbox");
+                    var checkedCount = cartItems.querySelectorAll(".cart-item-checkbox:checked").length;
+                    selectAll.checked = (allCheckboxes.length === checkedCount);
+                    recalculateTotal();
                 }
             });
         })();
