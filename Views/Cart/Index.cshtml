@@ -27,36 +27,9 @@
                         </tr>
                     </thead>
                     <tbody id="cartItems">
-                        <tr>
-                            <td class="align-middle text-center">
-                                <input type="checkbox" class="cart-item-checkbox" aria-label="Select The Great Gatsby">
-                            </td>
-                            <td class="align-middle">
-                                <div class="d-flex align-items-center">
-                                    <img src="https://placehold.co/72x96/e9ecef/495057?text=Book"
-                                         alt="The Great Gatsby book cover"
-                                         class="mr-3 rounded"
-                                         style="width: 54px; height: 72px; object-fit: cover;">
-                                    <div>
-                                        <div class="font-weight-bold">The Great Gatsby</div>
-                                        <small class="text-muted">by F. Scott Fitzgerald</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="align-middle text-center">
-                                <input type="number" class="form-control form-control-sm mx-auto"
-                                       value="1" min="1" aria-label="Quantity for The Great Gatsby"
-                                       style="max-width: 76px;">
-                            </td>
-                            <td class="align-middle text-right font-weight-bold">$18.99</td>
-                            <td class="align-middle text-center">
-                                <button type="button" class="btn btn-outline-danger btn-sm remove-cart-item"
-                                        aria-label="Remove The Great Gatsby">
-                                    <i class="fa fa-trash" aria-hidden="true"></i>
-                                    <span class="d-none d-md-inline"> Remove</span>
-                                </button>
-                            </td>
-                        </tr>
+						@foreach (var item in Model) {
+							<partial name="Partials/CartItem" model="item" />
+						}
                     </tbody>
                 </table>
             </div>

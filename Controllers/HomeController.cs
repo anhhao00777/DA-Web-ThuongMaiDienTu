@@ -1,9 +1,10 @@
-using EcoWebApp.Models;
-using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 using EcoWebApp.Data;
-using Microsoft.EntityFrameworkCore;
+using EcoWebApp.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
+using System.Diagnostics;
 namespace EcoWebApp.Controllers {
     public class HomeController : Controller {
         private readonly ApplicationDbContext _context;
@@ -56,6 +57,73 @@ namespace EcoWebApp.Controllers {
             ViewBag.Message = "Cập nhật thông tin thành công!";
 
             return View(userInput);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Search(ProductSearchInput input) {
+            
+
+            var categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync();
+
+            var productsQuery = _context.Products.Where(p => p.Stock > 0);
+            ProductSearchViewModel viewModel;
+            // Check if all search parameters are empty or null
+            //if (string.IsNullOrWhiteSpace(input.Keyword)
+            //    && string.IsNullOrWhiteSpace(input.Category)
+            //    && !input.MinPrice.HasValue
+            //    && !input.MaxPrice.HasValue) {
+            //    viewModel = new ProductSearchViewModel {
+            //        SearchInput = input,
+            //        Results = new List<Product>(),
+            //        Categories = new SelectList(categories, "Name", "Name", input.Category),
+            //        TotalPages = 0
+            //    };
+            //    return View(viewModel);
+            //}
+
+            if (!string.IsNullOrWhiteSpace(input.Keyword)) {
+                var keyword = input.Keyword.Trim();
+                productsQuery = productsQuery.Where(p => p.Name.Contains(keyword));
+            }
+
+            if (!string.IsNullOrWhiteSpace(input.Category)) {
+                productsQuery = productsQuery.Where(p => p.Category != null && p.Category.Name == input.Category);
+            }
+
+            if (input.MinPrice.HasValue) {
+                productsQuery = productsQuery.Where(p => p.Price >= input.MinPrice.Value);
+            }
+
+            if (input.MaxPrice.HasValue) {
+                productsQuery = productsQuery.Where(p => p.Price <= input.MaxPrice.Value);
+            }
+
+            var sortBy = input.SortBy?.Trim().ToLowerInvariant();
+            var orderedProducts = sortBy switch {
+                "price_asc" => productsQuery.OrderBy(p => p.Price),
+                "price_desc" => productsQuery.OrderByDescending(p => p.Price),
+                "name_asc" => productsQuery.OrderBy(p => p.Name),
+                "name_desc" => productsQuery.OrderByDescending(p => p.Name),
+                "newest" => productsQuery.OrderByDescending(p => p.CreatedAt),
+                _ => productsQuery.OrderBy(p => p.CreatedAt)
+            };
+
+            input.PageIndex = Math.Max(1, input.PageIndex);
+            input.PageSize = Math.Clamp(input.PageSize, 1, 100);
+            var paginatedProducts = await PaginatedList<Product>.CreateAsync(
+                orderedProducts.Include(p => p.Category).AsNoTracking(),
+                input.PageIndex,
+                input.PageSize);
+            ViewBag.Query = input.Keyword;
+
+            viewModel = new ProductSearchViewModel {
+                SearchInput = input,
+                Results = paginatedProducts.ToList(),
+                Categories = new SelectList(categories, "Name", "Name", input.Category),
+                TotalPages = paginatedProducts.TotalPages
+            };
+
+            return View(viewModel);
         }
 
 

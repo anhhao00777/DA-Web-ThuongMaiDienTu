@@ -1,0 +1,39 @@
+﻿@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+@model EcoWebApp.Models.CartItem
+
+<tr>
+    <td class="align-middle text-center">
+        <input type="checkbox" class="cart-item-checkbox" aria-label="Select The Great Gatsby">
+    </td>
+    <td class="align-middle">
+        <div class="d-flex align-items-center">
+            <img src="@Model.Product.ImageUrl"
+                 alt="The Great Gatsby book cover"
+                 class="mr-3 rounded"
+                 style="width: 54px; height: 72px; object-fit: cover;">
+            <div>
+                <div class="font-weight-bold">@Model.Product.Name</div>
+                <small class="text-muted">by @Model.Product.Author</small>
+            </div>
+        </div>
+    </td>
+    <td class="align-middle text-center">
+        <input type="number" class="form-control form-control-sm mx-auto"
+               value="@Model.Quantity" min="1" aria-label="Quantity for @Model.Product.Name"
+               style="max-width: 76px;">
+    </td>
+    <td class="align-middle text-right font-weight-bold">
+        $@Model.Product.Price.ToString("F2")
+    </td>
+    <td class="align-middle text-center">
+        <button type="button" class="btn btn-outline-danger btn-sm remove-cart-item"
+                aria-label="Remove @Model.Product.Name">
+            <i class="fa fa-trash" aria-hidden="true"></i>
+            <span class="d-none d-md-inline"> Remove</span>
+        </button>
+    </td>
+</tr>
