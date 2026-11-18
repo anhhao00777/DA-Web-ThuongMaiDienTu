@@ -29,6 +29,7 @@ namespace EcoWebApp.Data {
                 await userManager.CreateAsync(user1, "Password1!");
                 await userManager.CreateAsync(admin, "AdminPassword1!");
                 await userManager.AddToRoleAsync(admin, "Admin");
+                await userManager.AddToRoleAsync(user1, "User");
 
                 List<Category> categories = new List<Category> {
                     new Category { Name = "Fantasy" },
