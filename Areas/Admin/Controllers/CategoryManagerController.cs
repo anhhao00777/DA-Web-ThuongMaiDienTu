@@ -19,7 +19,7 @@ public class CategoryManagerController : Controller
     // GET: CATEGORYS
     public async Task<IActionResult> Index()    
     {
-        return View(await _context.Categories.ToListAsync());
+        return View(await _context.Categories.IgnoreQueryFilters().ToListAsync());
     }
 
     // GET: CATEGORYS/Details/5
