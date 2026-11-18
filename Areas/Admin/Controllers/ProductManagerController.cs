@@ -1,11 +1,12 @@
 
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using EcoWebApp.Models;
-using EcoWebApp.Data;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc.Rendering;
+using EcoWebApp;
 using EcoWebApp.Areas.Admin.Models;
+using EcoWebApp.Data;
+using EcoWebApp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 [Area("Admin")]
 [Authorize(Roles = "Admin")]
 public class ProductManagerController : Controller
@@ -18,9 +19,58 @@ public class ProductManagerController : Controller
     }
 
     // GET: PRODUCTS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(ProductSearchInput input)    
     {
-        return View(await _context.Products.Include(p => p.Category).ToListAsync());
+        ProductSearchViewModel viewModel;
+        // get with deleted
+        var productsQuery = _context.Products.IgnoreQueryFilters(); 
+        var categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync();
+
+
+        if (!string.IsNullOrWhiteSpace(input.Keyword)) {
+            var keyword = input.Keyword.Trim();
+            productsQuery = productsQuery.Where(p => p.Name.Contains(keyword));
+        }
+
+        if (!string.IsNullOrWhiteSpace(input.Category)) {
+            productsQuery = productsQuery.Where(p => p.Category != null && p.Category.Name == input.Category);
+        }
+
+        if (input.MinPrice.HasValue) {
+            productsQuery = productsQuery.Where(p => p.Price >= input.MinPrice.Value);
+        }
+
+        if (input.MaxPrice.HasValue) {
+            productsQuery = productsQuery.Where(p => p.Price <= input.MaxPrice.Value);
+        }
+
+        var sortBy = input.SortBy?.Trim().ToLowerInvariant();
+        var orderedProducts = sortBy switch {
+            "price_asc" => productsQuery.OrderBy(p => p.Price),
+            "price_desc" => productsQuery.OrderByDescending(p => p.Price),
+            "name_asc" => productsQuery.OrderBy(p => p.Name),
+            "name_desc" => productsQuery.OrderByDescending(p => p.Name),
+            "oldest" => productsQuery.OrderBy(p => p.CreatedAt),
+            _ => productsQuery.OrderByDescending(p => p.CreatedAt)
+        };
+
+        input.PageIndex = Math.Max(1, input.PageIndex);
+        input.PageSize = Math.Clamp(input.PageSize, 1, 100);
+        var paginatedProducts = await PaginatedList<Product>.CreateAsync(
+            orderedProducts.Include(p => p.Category).AsNoTracking(),
+            input.PageIndex,
+            input.PageSize);
+        ViewBag.Query = input.Keyword;
+
+        viewModel = new ProductSearchViewModel {
+            SearchInput = input,
+            Results = paginatedProducts.ToList(),
+            Categories = new SelectList(categories, "Name", "Name", input.Category),
+            TotalPages = paginatedProducts.TotalPages
+        };
+
+        return View(viewModel);
+        //return View(await _context.Products.Include(p => p.Category).ToListAsync());
     }
 
     // GET: PRODUCTS/Details/5
@@ -91,8 +141,16 @@ public class ProductManagerController : Controller
             return NotFound();
         }
         ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name");
-
-        return View(product);
+        ProductInput view = new() { 
+            Name = product.Name,
+            Description = product.Description != null ? product.Description : "",
+            Price = product.Price,
+            Stock = product.Stock,
+            CategoryId = product.CategoryId,
+            Author = product.Author,
+            Publisher = product.Publisher
+        };
+        return View(view);
     }
 
     // POST: PRODUCTS/Edit/5
@@ -183,10 +241,7 @@ public class ProductManagerController : Controller
 
     private string GetUniqueFileName(string fileName) {
         fileName = Path.GetFileName(fileName);
-        return Path.GetFileNameWithoutExtension(fileName)
-                  + "_"
-                  + Guid.NewGuid().ToString().Substring(0, 4)
-                  + Path.GetExtension(fileName);
+        return string.Concat("Product_", Guid.NewGuid().ToString().AsSpan(0, 4), Path.GetExtension(fileName));
     }
     private async Task<string> SaveImageAsync(IFormFile imageFile) {
         if (imageFile == null || imageFile.Length == 0) {

@@ -2,8 +2,8 @@
 @inject SignInManager<User> SignInManager
 @inject UserManager<User> UserManager
 @{
-
-	var userName = UserManager.GetUserName(User);
+    var user = await UserManager.GetUserAsync(User);
+	var userName = user?.FullName;
 }
 
 <div class="container-fluid p-0">
@@ -31,7 +31,7 @@
                     </form>
                     
 
-            <ul class="navbar-nav ml-n2">
+            <ul class="navbar-nav ml-2">
             @if (SignInManager.IsSignedIn(User)) {
                 <li class="nav-item">
                         <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">@userName</a>
