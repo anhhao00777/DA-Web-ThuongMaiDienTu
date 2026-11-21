@@ -1,0 +1,295 @@
+@model EcoWebApp.Models.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Xác nhận đặt hàng";
+    var subtotal = Model.CartItems?.Sum(i => (i.Product?.Price ?? 0) * i.Quantity) ?? 0m;
+    var totalQuantity = Model.CartItems?.Sum(i => i.Quantity) ?? 0;
+    var itemCount = Model.CartItems?.Count ?? 0;
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+
+        <!-- ==================== PHẦN 1: TÓM TẮT GIỎ HÀNG ==================== -->
+        <div class="col-lg-10 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 text-dark"><i class="fa fa-shopping-cart text-primary mr-2"></i>Tóm tắt đơn hàng</h5>
+                    <span class="badge badge-primary px-3 py-2" id="checkoutSelectedCount">@totalQuantity sản phẩm</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0" id="checkoutSummaryTable">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="align-middle" style="width: 55%;">Sản phẩm</th>
+                                    <th class="align-middle text-center" style="width: 20%;">Số lượng</th>
+                                    <th class="align-middle text-right" style="width: 25%;">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody id="checkoutItemsBody">
+                                @if (Model.CartItems != null && Model.CartItems.Any())
+                                {
+                                    @foreach (var item in Model.CartItems)
+                                    {
+                                        var itemSubtotal = (item.Product?.Price ?? 0m) * item.Quantity;
+                                        <tr class="checkout-row"
+                                            data-id="@item.Id"
+                                            data-price="@((item.Product?.Price ?? 0m).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))"
+                                            data-quantity="@item.Quantity">
+
+                                            <td class="align-middle">
+                                                <div class="d-flex align-items-center">
+                                                    <img src="@item.Product?.ImageUrl"
+                                                         alt="@item.Product?.Name"
+                                                         class="mr-3 rounded shadow-sm border"
+                                                         style="width: 48px; height: 64px; object-fit: cover;"
+                                                         onerror="this.src='https://placehold.co/48x64/e9ecef/495057?text=Book'">
+                                                    <div>
+                                                        <div class="font-weight-bold text-dark">@item.Product?.Name</div>
+                                                        <small class="text-muted d-block">Tác giả: @(item.Product?.Author ?? "Chưa rõ")</small>
+                                                        <small class="text-muted">Đơn giá: <span class="text-primary font-weight-bold">$@((item.Product?.Price ?? 0m).ToString("F2"))</span></small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="align-middle text-center">
+                                                <div class="d-flex justify-content-center align-items-center">
+                                                    <span class="badge badge-light border px-3 py-2 font-weight-bold" style="font-size: 1rem;">
+                                                        x @item.Quantity
+                                                    </span>
+                                                </div>
+                                                <small class="text-muted">Còn lại: @(item.Product?.Stock ?? 0)</small>
+                                            </td>
+                                            <td class="align-middle text-right font-weight-bold text-dark co-subtotal" style="font-size: 1.05rem;">
+                                                $@itemSubtotal.ToString("F2")
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="3" class="text-center py-4 text-muted">
+                                            <i class="fa fa-info-circle mr-1"></i> Chưa có sản phẩm nào được chọn trong đơn hàng.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="2" class="text-right text-muted py-2">Tạm tính tiền hàng:</td>
+                                    <td class="text-right font-weight-bold py-2" id="checkoutSubtotal">$@subtotal.ToString("F2")</td>
+                                </tr>
+                               
+                                <tr class="border-top">
+                                    <td colspan="2" class="text-right font-weight-bold py-3" style="font-size: 1.15rem;">
+                                        Tổng tiền thanh toán:
+                                    </td>
+                                    <td class="text-right font-weight-bold text-danger py-3" style="font-size: 1.35rem;" id="checkoutTotal">
+                                        $@subtotal.ToString("F2")
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div id="checkoutEmptyMsg" class="text-center text-muted py-4 @(itemCount == 0 ? "" : "d-none")">
+                        <i class="fa fa-info-circle mr-1"></i> Chưa có sản phẩm nào trong giỏ hàng để đặt hàng.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PHẦN 2: FORM GIAO HÀNG ==================== -->
+        <div class="col-lg-10 mb-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fa fa-truck mr-2"></i>Thông tin nhận hàng</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form id="checkoutForm"
+                          asp-controller="Order"
+                          asp-action="ProcessCheckout"
+                          method="post">
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <!-- Hidden fields: SelectedIds -->
+                        <div id="hiddenSelectedIdsContainer">
+                            @if (Model.SelectedIds != null)
+                            {
+                                @for (int i = 0; i < Model.SelectedIds.Count; i++)
+                                {
+                                    <input type="hidden"
+                                           name="SelectedIds[@i]"
+                                           value="@Model.SelectedIds[i]" />
+                                }
+                            }
+                        </div>
+
+                        <!-- Họ và tên -->
+                        <div class="form-group mb-3">
+                            <label asp-for="ShippingInfo.CustomerName" class="font-weight-bold">
+                                Họ và tên người nhận <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="ShippingInfo.CustomerName"
+                                   class="form-control"
+                                   placeholder="Nhập họ và tên đầy đủ" />
+                            <span asp-validation-for="ShippingInfo.CustomerName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Số điện thoại -->
+                        <div class="form-group mb-3">
+                            <label asp-for="ShippingInfo.PhoneNumber" class="font-weight-bold">
+                                Số điện thoại nhận hàng <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="ShippingInfo.PhoneNumber"
+                                   class="form-control"
+                                   placeholder="Ví dụ: 0912345678" />
+                            <span asp-validation-for="ShippingInfo.PhoneNumber" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Địa chỉ -->
+                        <div class="form-group mb-3">
+                            <label asp-for="ShippingInfo.Address" class="font-weight-bold">
+                                Địa chỉ giao hàng <span class="text-danger">*</span>
+                            </label>
+                            <input asp-for="ShippingInfo.Address"
+                                   class="form-control"
+                                   placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" />
+                            <span asp-validation-for="ShippingInfo.Address" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Ghi chú -->
+                        <div class="form-group mb-4">
+                            <label asp-for="ShippingInfo.Note" class="font-weight-bold">
+                                Ghi chú đơn hàng <span class="font-weight-normal text-muted">(Tùy chọn)</span>
+                            </label>
+                            <textarea asp-for="ShippingInfo.Note"
+                                      class="form-control" rows="3"
+                                      placeholder="Ghi chú thêm về thời gian giao hoặc chỉ dẫn địa chỉ..."></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top">
+                            <a asp-controller="Cart" asp-action="Index" class="btn btn-outline-secondary mb-2 mb-sm-0">
+                                <i class="fa fa-arrow-left mr-1"></i> Quay lại giỏ hàng
+                            </a>
+                            <button type="submit" id="btnSubmitOrder"
+                                    class="btn btn-success btn-lg px-4 font-weight-bold shadow-sm"
+                                    @(itemCount == 0 ? "disabled" : "")>
+                                <i class="fa fa-check mr-2"></i>Xác nhận đặt hàng
+                                <span class="badge badge-light text-success ml-2 py-1 px-2 font-weight-bold"
+                                      id="submitTotal">$@subtotal.ToString("F2")</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /row -->
+</div><!-- /container -->
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+    (function () {
+        var checkoutBody       = document.getElementById("checkoutItemsBody");
+        var checkoutSubtotalEl = document.getElementById("checkoutSubtotal");
+        var checkoutTotalEl    = document.getElementById("checkoutTotal");
+        var submitTotalEl      = document.getElementById("submitTotal");
+        var checkoutCountEl    = document.getElementById("checkoutSelectedCount");
+        var btnSubmit          = document.getElementById("btnSubmitOrder");
+        var checkoutEmptyMsg   = document.getElementById("checkoutEmptyMsg");
+
+        function getRows() {
+            if (!checkoutBody) return [];
+            return Array.from(checkoutBody.querySelectorAll(".checkout-row"));
+        }
+
+        function getQty(row) {
+            var input = row.querySelector(".co-qty-input");
+            if (input) {
+                return parseInt(input.value, 10) || 0;
+            }
+            return parseInt(row.dataset.quantity, 10) || 0;
+        }
+
+        function getPrice(row) {
+            return parseFloat(row.dataset.price) || 0;
+        }
+
+        function updateSubtotal(row) {
+            var subtotalEl = row.querySelector(".co-subtotal");
+            if (subtotalEl) {
+                var itemTotal = getQty(row) * getPrice(row);
+                subtotalEl.textContent = "$" + itemTotal.toFixed(2);
+            }
+        }
+
+        function updateSummary() {
+            var rows = getRows();
+            var total = 0;
+            var totalQuantity = 0;
+
+            rows.forEach(function (row) {
+                var qty = getQty(row);
+                var price = getPrice(row);
+                total += qty * price;
+                totalQuantity += qty;
+            });
+
+            var formatted = "$" + total.toFixed(2);
+
+            if (checkoutSubtotalEl) checkoutSubtotalEl.textContent = formatted;
+            if (checkoutTotalEl) checkoutTotalEl.textContent = formatted;
+            if (submitTotalEl) submitTotalEl.textContent = formatted;
+            if (checkoutCountEl) checkoutCountEl.textContent = totalQuantity + " sản phẩm";
+
+            if (btnSubmit) {
+                btnSubmit.disabled = (rows.length === 0 || totalQuantity <= 0);
+            }
+
+            if (checkoutEmptyMsg) {
+                if (rows.length === 0) checkoutEmptyMsg.classList.remove("d-none");
+                else checkoutEmptyMsg.classList.add("d-none");
+            }
+        }
+
+        // Lắng nghe thay đổi số lượng
+        if (checkoutBody) {
+            checkoutBody.addEventListener("input", function (e) {
+                if (e.target.classList.contains("co-qty-input")) {
+                    var row = e.target.closest(".checkout-row");
+                    if (row) {
+                        updateSubtotal(row);
+                        updateSummary();
+                    }
+                }
+            });
+
+            checkoutBody.addEventListener("change", function (e) {
+                if (e.target.classList.contains("co-qty-input")) {
+                    var input = e.target;
+                    var val = parseInt(input.value, 10);
+                    var min = parseInt(input.min, 10) || 1;
+                    var max = parseInt(input.max, 10) || 999;
+
+                    if (isNaN(val) || val < min) input.value = min;
+                    else if (val > max) input.value = max;
+
+                    var row = input.closest(".checkout-row");
+                    if (row) {
+                        updateSubtotal(row);
+                        updateSummary();
+                    }
+                }
+            });
+        }
+
+        // Chạy khởi tạo lúc load trang
+        getRows().forEach(updateSubtotal);
+        updateSummary();
+    })();
+    </script>
+}
