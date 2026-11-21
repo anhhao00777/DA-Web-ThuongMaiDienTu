@@ -13,6 +13,15 @@ namespace EcoWebApp.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<User> _userManager;
 
+        // Máy trạng thái 1 chiều (TM-13): Pending -> Shipping -> Completed hoặc -> Cancelled (không cho đi ngược)
+        private static readonly Dictionary<string, List<string>> _allowedTransitions = new()
+        {
+            { "Pending",   new List<string> { "Shipping", "Cancelled" } },
+            { "Shipping",  new List<string> { "Completed", "Cancelled" } },
+            { "Completed", new List<string>() },
+            { "Cancelled", new List<string>() }
+        };
+
         public OrderController(ApplicationDbContext context, UserManager<User> userManager)
         {
             _context = context;
@@ -174,9 +183,7 @@ namespace EcoWebApp.Controllers
             ViewBag.OrderId = orderId;
             return View();
         }
-
-        // ---- Helper ----
-        private async Task ReloadCartItemsForVm(CheckoutViewModel vm, List<int> selectedIds)
+           private async Task ReloadCartItemsForVm(CheckoutViewModel vm, List<int> selectedIds)
         {
             var userId = _userManager.GetUserId(User);
             var query  = _context.CartItems.Include(c => c.Product).Where(c => c.UserId == userId);

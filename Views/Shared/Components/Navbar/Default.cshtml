@@ -34,12 +34,15 @@
             <ul class="navbar-nav ml-2">
             @if (SignInManager.IsSignedIn(User)) {
                 <li class="nav-item">
-                        <a class="nav-link text-body small" asp-controller="Home" asp-action="Profile">@userName</a>
+                        <a class="nav-link text-body small" asp-controller="Account" asp-action="Index">@userName</a>
                 </li>
 					@if (User.IsInRole("Admin")) {
 						<li class="nav-item">
 							<a class="nav-link text-body small" href="/Admin/Dashboard">Admin Dashboard</a>
 						</li>
+                        <li class="nav-item">
+                            <a class="nav-link text-body small" href="/Admin/Orders">Quản lý đơn hàng</a>
+                         </li>
 					} else{
                     
 

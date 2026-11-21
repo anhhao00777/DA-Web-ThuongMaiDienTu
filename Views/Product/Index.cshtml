@@ -1,7 +1,7 @@
-@model EcoWebApp.Models.Product
+@model EcoWebApp.Models.DTOs.ProductViewModel
 
 @{
-    ViewData["Title"] = Model.Name;
+    ViewData["Title"] = Model.Product.Name;
 }
 
 <div class="container my-4">
@@ -10,13 +10,13 @@
             <li class="breadcrumb-item">
                 <a asp-controller="Home" asp-action="Index">Home</a>
             </li>
-            @if (Model.Category != null)
+            @if (Model.Product.Category != null)
             {
                 <li class="breadcrumb-item">
-                    <a asp-controller="Category" asp-action="Index" asp-route-id="@Model.CategoryId">@Model.Category.Name</a>
+                    <a asp-controller="Category" asp-action="Index" asp-route-id="@Model.Product.CategoryId">@Model.Product.Category.Name</a>
                 </li>
             }
-            <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
         </ol>
     </nav>
 
@@ -26,9 +26,9 @@
                 <div class="col-md-6 mb-4 mb-md-0">
                     <div class="border rounded bg-light d-flex align-items-center justify-content-center p-3"
                          style="min-height: 360px;">
-                        @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                        @if (!string.IsNullOrWhiteSpace(Model.Product.ImageUrl))
                         {
-                            <img class="img-fluid" src="@Model.ImageUrl" alt="@Model.Name"
+                            <img class="img-fluid" src="@Model.Product.ImageUrl" alt="@Model.Product.Name"
                                  style="max-height: 420px; object-fit: contain;">
                         }
                         else
@@ -39,22 +39,22 @@
                 </div>
 
                 <div class="col-md-6">
-                    @if (Model.Category != null)
+                    @if (Model.Product.Category != null)
                     {
                         <a class="badge badge-primary text-uppercase px-2 py-2 mb-2"
-                           asp-controller="Category" asp-action="Index" asp-route-id="@Model.CategoryId">
-                            @Model.Category.Name
+                           asp-controller="Category" asp-action="Index" asp-route-id="@Model.Product.CategoryId">
+                            @Model.Product.Category.Name
                         </a>
                     }
 
-                    <h1 class="h3 font-weight-bold text-dark mb-3">@Model.Name</h1>
-                    <div class="h3 text-primary font-weight-bold mb-3">@Model.Price.ToString("C")</div>
+                    <h1 class="h3 font-weight-bold text-dark mb-3">@Model.Product.Name</h1>
+                    <div class="h3 text-primary font-weight-bold mb-3">@Model.Product.Price.ToString("C")</div>
 
-                    @if (Model.Stock > 0)
+                    @if (Model.Product.Stock > 0)
                     {
                         <p class="text-success mb-3">
                             <i class="fa fa-check-circle mr-1" aria-hidden="true"></i>
-                            In stock (@Model.Stock available)
+                            In stock (@Model.Product.Stock available)
                         </p>
                     }
                     else
@@ -65,13 +65,13 @@
                         </p>
                     }
 
-                    @if (!string.IsNullOrWhiteSpace(Model.Author))
+                    @if (!string.IsNullOrWhiteSpace(Model.Product.Author))
                     {
-                        <p class="mb-2"><strong>Author:</strong> @Model.Author</p>
+                        <p class="mb-2"><strong>Author:</strong> @Model.Product.Author</p>
                     }
-                    @if (!string.IsNullOrWhiteSpace(Model.Publisher))
+                    @if (!string.IsNullOrWhiteSpace(Model.Product.Publisher))
                     {
-                        <p class="mb-2"><strong>Publisher:</strong> @Model.Publisher</p>
+                        <p class="mb-2"><strong>Publisher:</strong> @Model.Product.Publisher</p>
                     }
 
                     <hr class="my-4">
@@ -80,18 +80,18 @@
                         <div class="form-group">
                             <label for="quantity" class="font-weight-bold">Quantity</label>
                             <input id="quantity" class="form-control" type="number" name="quantity"
-                                   value="1" min="1" max="@Model.Stock" style="max-width: 120px;"
-                                   disabled="@(Model.Stock <= 0)">
+                                   value="1" min="1" max="@Model.Product.Stock" style="max-width: 120px;"
+                                   disabled="@(Model.Product.Stock <= 0)">
                         </div>
                         <div class="d-flex flex-wrap">
                             <button type="submit" class="btn btn-primary px-4 mr-2 mb-2"
-                                    asp-controller="Cart" asp-action="AddToCart" asp-route-id="@Model.Id"
-                                    disabled="@(Model.Stock <= 0)">
+                                    asp-controller="Cart" asp-action="AddToCart" asp-route-id="@Model.Product.Id"
+                                    disabled="@(Model.Product.Stock <= 0)">
                                 <i class="fa fa-shopping-cart mr-2" aria-hidden="true"></i>Add to cart
                             </button>
                             <button type="submit" class="btn btn-outline-primary px-4 mb-2"
-                                    asp-controller="Product" asp-action="BuyNow" asp-route-id="@Model.Id"
-                                    disabled="@(Model.Stock <= 0)">
+                                    asp-controller="Product" asp-action="BuyNow" asp-route-id="@Model.Product.Id"
+                                    disabled="@(Model.Product.Stock <= 0)">
                                 Buy now
                             </button>
                         </div>
@@ -99,13 +99,15 @@
                 </div>
             </div>
 
-            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
             {
                 <div class="border-top mt-4 pt-4">
                     <h2 class="h5 font-weight-bold mb-3">Product description</h2>
-                    <p class="text-secondary mb-0">@Model.Description</p>
+                    <p class="text-secondary mb-0">@Model.Product.Description</p>
                 </div>
             }
         </div>
     </div>
+
+    <partial name="Partials/SameCategoryProduct" model="@Model.SameCategory" />
 </div>
