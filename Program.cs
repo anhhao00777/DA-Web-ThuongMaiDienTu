@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using System.Globalization;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Đăng ký ApplicationDbContext vào DI Container với Scope mặc định là Scoped
@@ -85,6 +86,11 @@ if (!app.Environment.IsDevelopment()) {
 /// 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+//
+var cultureInfo = new CultureInfo("vi-VN");
+cultureInfo.NumberFormat.CurrencySymbol = "VNĐ";
+CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 app.UseRouting();
 
 app.UseAuthentication();
