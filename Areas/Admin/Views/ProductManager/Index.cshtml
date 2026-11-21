@@ -57,7 +57,8 @@
                                 <td class="font-weight-bold align-middle">@product.Author</td>
                                 <td class="font-weight-bold align-middle">@product.Publisher</td>
                                 <td class="font-weight-bold align-middle">@product.Description</td>
-                                <td class="font-weight-bold align-middle">@product.Price.ToString()</td>
+                                <!-- <td class="font-weight-bold align-middle">@product.Price.ToString()</td> -->
+                                <td class="font-weight-bold align-middle text-nowrap">@product.Price.ToString("#,##0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) VNĐ</td>
                                 <td class="font-weight-bold align-middle">@product.Stock</td>
                                 <td class="font-weight-bold align-middle">
                                     <img src="@product.ImageUrl"

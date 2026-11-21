@@ -14,13 +14,14 @@ namespace EcoWebApp.Models
         public int CategoryId { get; set; }
 
         [Required]
-        [MaxLength(255)]
+        [MaxLength(255)]        
         public string Name { get; set; } = null!;
 
         public string? Author { get; set; }
 
         public string? Publisher { get; set; }
 
+        [StringLength(2000, ErrorMessage = "Mô tả sách không được vượt quá 2000 ký tự.")]
         public string? Description { get; set; }
 
         [Required]
