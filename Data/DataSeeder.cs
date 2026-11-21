@@ -320,7 +320,7 @@ namespace EcoWebApp.Data
             await context.SaveChangesAsync();
 
             // 5. Seed 10 Đơn hàng mẫu với đầy đủ 5 trạng thái
-            string[] statuses = { "pending", "processing", "shipping", "completed", "cancelled" };
+            string[] statuses = { "Pending", "Shipping", "Completed", "Cancelled" };
             string[] notes =
             {
                 "Giao giờ hành chính giúp mình nhé.",

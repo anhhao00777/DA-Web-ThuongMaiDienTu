@@ -112,7 +112,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             "Shipping"  => "Đang giao",
             "Completed" => "Hoàn thành",
             "Cancelled" => "Đã hủy",
-            _           => status ?? "Không xác định"
+            _           => "Không xác định"
         };
     }
 }
