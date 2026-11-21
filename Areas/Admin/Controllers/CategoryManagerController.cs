@@ -89,7 +89,28 @@ public class CategoryManagerController : Controller
         {
             return NotFound();
         }
+        var existingCategory = await _context.Categories
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == id);
 
+        if (existingCategory == null) return NotFound();
+        
+        if (!string.IsNullOrWhiteSpace(category.Name))
+        {
+            category.Name = category.Name.Trim();
+            category.Description = category.Description?.Trim();
+
+            // Kiểm tra trùng tên với các danh mục khác
+            bool isDuplicate = await _context.Categories
+                .IgnoreQueryFilters()
+                .AnyAsync(c => c.Id != category.Id && c.Name.ToLower() == category.Name.ToLower());
+
+            if (isDuplicate)
+            {
+                ModelState.AddModelError("Name", "Tên danh mục này đã tồn tại trong hệ thống.");
+            }
+        }
+        
         if (ModelState.IsValid)
         {
             try
