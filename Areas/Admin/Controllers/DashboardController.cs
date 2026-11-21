@@ -20,12 +20,27 @@ namespace EcoWebApp.Areas.Admin.Controllers {
         }
 
         public async Task<IActionResult> Index() {
+            
             var totalUsers = await _userManager.Users.CountAsync();
             var totalProducts = await _context.Products.CountAsync();
             var totalCategories = await _context.Categories.CountAsync();
+            var listOrder = await _context.Orders.ToListAsync();
+
+            //var orderStats = await _context.Orders
+            //    .Select(x => x.TotalAmount)
+            //    .GroupBy(_ => true)
+            //    .Select(g => new
+            //    {
+            //        TotalOrders = g.Count(),
+            //        TotalMoney = g.Sum()
+            //    })
+            //    .FirstOrDefaultAsync();
+            
             ViewBag.TotalUsers = totalUsers;
             ViewBag.TotalProducts = totalProducts;
             ViewBag.TotalCategories = totalCategories;
+            ViewBag.TotalOrders = listOrder.Count();
+            ViewBag.TotalMoney = listOrder.Sum(x => x.TotalAmount);
             return View();
         }
     }

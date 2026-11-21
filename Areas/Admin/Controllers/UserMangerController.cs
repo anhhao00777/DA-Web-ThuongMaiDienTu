@@ -85,7 +85,7 @@ public class UserManagerController : Controller
             UserName = user.UserName,
             FullName = user.FullName,
             Email = user.Email,
-            PhoneNumber = user.PhoneNumber,
+            Phone = user.Phone,
             Address = user.Address,
             CreatedAt = user.CreatedAt,
             IsDeleted = user.IsDeleted,

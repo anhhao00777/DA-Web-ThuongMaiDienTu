@@ -13,11 +13,6 @@
                 Update user information.
             </p>
         </div>
-
-        <a asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to List
-        </a>
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -31,67 +26,70 @@
         <div class="card-body">
 
             <form asp-action="Edit">
-               @*  <div asp-validation-summary="All" class="alert alert-danger">
-                </div> *@
-                <div class="form-group">
-                    <label asp-for="Id">User ID</label>
-                    <input asp-for="Id"
-                           class="form-control" readonly />
-                    <span asp-validation-for="Id"
-                          class="text-danger"></span>
+               <div asp-validation-summary="ModelOnly" class="alert alert-danger">
                 </div>
 
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3">
+                <div class="row mb-3">
+                    <label asp-for="Id" class="col-md-2 col-form-label fw-semibold">User ID</label>
+                    <div class="col-md-10">
+                        <input asp-for="Id" class="form-control rounded" readonly />
+                    </div>
+                    <span asp-validation-for="Id" class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <label asp-for="UserName"></label>
-                    <input asp-for="UserName"
-                           class="form-control" readonly />
+                <div class="row mb-3">
+                    <label asp-for="UserName" class="col-md-2 col-form-label fw-semibold">User Name</label>
+                    <div class="col-md-10">
+                        <input asp-for="UserName" class="form-control rounded" readonly />
+                    </div>
                     <span asp-validation-for="UserName"
                           class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <label asp-for="FullName"></label>
-                    <input asp-for="FullName"
-                           class="form-control" readonly />
+                <div class="row mb-3">
+                    <label asp-for="FullName" class="col-md-2 col-form-label fw-semibold">Full Name</label>
+                    <div class="col-md-10">
+                        <input asp-for="FullName" class="form-control rounded" readonly />
+                    </div>
                     <span asp-validation-for="FullName"
                           class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <label asp-for="Email"></label>
-                    <input asp-for="Email"
-                           class="form-control" readonly />
+                <div class="row mb-3">
+                    <label asp-for="Email" class="col-md-2 col-form-label fw-semibold">Email</label>
+                    <div class="col-md-10">
+                        <input asp-for="Email" class="form-control rounded" readonly />
+                    </div>
                     <span asp-validation-for="Email"
                           class="text-danger"></span>
                 </div>
 
-                <div class="form-group">
-                    <label asp-for="Role"></label>
-                    <select asp-for="Role"
-                            class="form-control">
-                        <option value="User">User</option>
-                        <option value="Admin">Admin</option>
-                    </select>
+                <div class="row mb-3">
+                    <label asp-for="Role" class="col-md-2 col-form-label fw-semibold">Role</label>
+                    <div class="col-md-10">
+                        <select asp-for="Role"
+                                class="form-control rounded">
+                            <option value="User">User</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Created Date</label>
-                    <input value="@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")"
-                           class="form-control"
-                           readonly />
+                <div class="row mb-3">
+                    <label asp-for="CreatedAt" class="col-md-2 col-form-label fw-semibold">Created Date</label>
+                    <div class="col-md-10">
+                        <input value="@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")" class="form-control rounded" readonly />
+                    </div>
                 </div>
 
-                <div class="form-group">
-                    <label>Account Status</label>
-
-                    <select asp-for="IsActive" class="form-control">
-                        <option value="true">Active</option>
-                        <option value="false">Locked</option>
-                    </select>
+                <div class="row mb-3">
+                    <label asp-for="IsActive" class="col-md-2 col-form-label fw-semibold">Account Status</label>
+                    <div class="col-md-10">
+                        <select asp-for="IsActive" class="form-control rounded">
+                            <option value="true">Active</option>
+                            <option value="false">Locked</option>
+                        </select>
+                    </div>
                 </div>       
 
                 <button type="submit"
