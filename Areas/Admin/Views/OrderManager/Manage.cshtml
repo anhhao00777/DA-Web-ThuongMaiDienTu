@@ -57,13 +57,13 @@
 <div class="bg-white border rounded p-3 mb-4">
     <div class="font-weight-bold mb-2">Lọc theo trạng thái</div>
     <div class="btn-group flex-wrap" role="group">
-        <a asp-controller="Order" asp-action="Manage" asp-route-status=""
+        <a asp-controller="OrderManager" asp-action="Manage" asp-route-status=""
            class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
             Tất cả
         </a>
         @foreach (var st in new[] { "Pending", "Shipping", "Completed", "Cancelled" })
         {
-            <a asp-controller="Order" asp-action="Manage" asp-route-status="@st"
+            <a asp-controller="OrderManager" asp-action="Manage" asp-route-status="@st"
                class="btn btn-sm @(currentStatus == st ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
                 @GetStatusText(st)
             </a>
