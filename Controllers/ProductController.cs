@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 using EcoWebApp.Data;
+using EcoWebApp.Models.DTOs;
 using Microsoft.EntityFrameworkCore;
 namespace EcoWebApp.Controllers {
     public class ProductController : Controller {
@@ -10,14 +11,18 @@ namespace EcoWebApp.Controllers {
             _context = context;
         }
         [Route("/Product/{id}")]
-        public IActionResult Index(int id) {
-            var product = _context.Products.FirstOrDefault(p => p.Id == id);
+        public async Task<IActionResult> Index(int id) {
+            var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
             if(product == null) {
                 return Error();
             }
-            return View(product);
+            var result = new ProductViewModel {
+                Product = product,
+                SameCategory = await _context.Products.Where(p => p.CategoryId == product.CategoryId).Take(10).ToListAsync()
+            };
+            return View(result);
         }
-
+        
 
 
 
