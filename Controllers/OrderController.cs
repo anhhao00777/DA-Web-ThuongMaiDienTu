@@ -26,29 +26,21 @@ namespace EcoWebApp.Controllers
             var user   = await _userManager.GetUserAsync(User);
             var userId = user?.Id;
 
+            if (selectedIds == null || !selectedIds.Any())
+            {
+                TempData["Error"] = "Vui lòng chọn ít nhất một sản phẩm từ giỏ hàng để đặt hàng.";
+                return RedirectToAction("Index", "Cart");
+            }
+
             var query = _context.CartItems
                 .Include(c => c.Product)
-                .Where(c => c.UserId == userId);
+                .Where(c => c.UserId == userId && selectedIds.Contains(c.Id));
 
-            List<CartItem> cartItems;
-            List<int> resolvedSelectedIds;
-
-            if (selectedIds != null && selectedIds.Any())
-            {
-                cartItems = await query
-                    .Where(c => selectedIds.Contains(c.Id))
-                    .ToListAsync();
-                resolvedSelectedIds = selectedIds;
-            }
-            else
-            {
-                cartItems = await query.ToListAsync();
-                resolvedSelectedIds = cartItems.Select(c => c.Id).ToList();
-            }
+            var cartItems = await query.ToListAsync();
 
             if (!cartItems.Any())
             {
-                TempData["ErrorMessage"] = "Vui lòng chọn ít nhất một sản phẩm để đặt hàng.";
+                TempData["Error"] = "Vui lòng chọn ít nhất một sản phẩm hợp lệ để đặt hàng.";
                 return RedirectToAction("Index", "Cart");
             }
 
@@ -61,7 +53,7 @@ namespace EcoWebApp.Controllers
                     Address      = user?.Address  ?? string.Empty
                 },
                 CartItems   = cartItems,
-                SelectedIds = resolvedSelectedIds
+                SelectedIds = cartItems.Select(c => c.Id).ToList()
             };
 
             return View(vm);
@@ -82,6 +74,12 @@ namespace EcoWebApp.Controllers
             foreach (var key in keysToRemove)
                 ModelState.Remove(key);
 
+            if (!selectedIds.Any())
+            {
+                TempData["Error"] = "Vui lòng chọn ít nhất một sản phẩm từ giỏ hàng để đặt hàng.";
+                return RedirectToAction("Index", "Cart");
+            }
+
             if (!ModelState.IsValid)
             {
                 await ReloadCartItemsForVm(vm, selectedIds);
@@ -97,17 +95,13 @@ namespace EcoWebApp.Controllers
             {
                 var query = _context.CartItems
                     .Include(c => c.Product)
-                    .Where(c => c.UserId == userId);
+                    .Where(c => c.UserId == userId && selectedIds.Contains(c.Id));
 
-                List<CartItem> cartItems;
-                if (selectedIds.Any())
-                    cartItems = await query.Where(c => selectedIds.Contains(c.Id)).ToListAsync();
-                else
-                    cartItems = await query.ToListAsync();
+                var cartItems = await query.ToListAsync();
 
                 if (!cartItems.Any())
                 {
-                    ModelState.AddModelError(string.Empty, "Giỏ hàng của bạn đang trống hoặc các sản phẩm đã bị xóa.");
+                    ModelState.AddModelError(string.Empty, "Các sản phẩm đã chọn không còn trong giỏ hàng.");
                     await ReloadCartItemsForVm(vm, selectedIds);
                     return View("Checkout", vm);
                 }
@@ -189,7 +183,7 @@ namespace EcoWebApp.Controllers
 
             vm.CartItems   = selectedIds.Any()
                 ? await query.Where(c => selectedIds.Contains(c.Id)).ToListAsync()
-                : await query.ToListAsync();
+                : new List<CartItem>();
             vm.SelectedIds = selectedIds;
         }
     }
