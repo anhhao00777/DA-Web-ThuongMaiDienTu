@@ -44,7 +44,7 @@
 
             <div class="mt-auto">
                 <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                    <span class="h5 text-primary font-weight-bold mb-0">@Model.Price VND</span>
+                    <span class="h5 text-primary font-weight-bold mb-0">@Model.Price.ToString("C")</span>
                     @if (Model.Stock > 0)
                     {
                         <small class="text-success">In stock</small>
