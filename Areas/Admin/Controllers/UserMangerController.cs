@@ -29,8 +29,9 @@ public class UserManagerController : Controller
 
         if (!string.IsNullOrWhiteSpace(keyword))
         {
-            users = users.Where(x =>
-                x.Email.Contains(keyword));
+            users = users.Where(x => x.Email.Contains(keyword));
+            if (users == null)
+                return View();
         }
         var totalUsers = await users.CountAsync();
         var userList = await users
