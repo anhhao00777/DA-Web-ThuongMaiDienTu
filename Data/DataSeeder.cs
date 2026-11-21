@@ -24,7 +24,6 @@ namespace EcoWebApp.Data {
                     Email = "admin@gmail.com",
                     FullName = "Administrator"
                 };
-                await roleManager.CreateAsync(new IdentityRole("Admin"));
 
                 await userManager.CreateAsync(user1, "Password1!");
                 await userManager.CreateAsync(admin, "AdminPassword1!");

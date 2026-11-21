@@ -12,28 +12,28 @@
 	<div class="col-sm-6 col-xl-3 mb-4">
 		<div class="card shadow-sm h-100">
 			<div class="card-body">
-				<h2 class="h6 text-muted">Total users</h2><p class="h3 mb-0">1,248</p>
+				<h2 class="h6 text-muted">Total users</h2><p class="h3 mb-0">@ViewBag.TotalUsers</p>
 			</div>
 		</div>
 	</div>
 	<div class="col-sm-6 col-xl-3 mb-4">
 		<div class="card shadow-sm h-100">
 			<div class="card-body">
-				<h2 class="h6 text-muted">Orders</h2><p class="h3 mb-0">326</p>
+				<h2 class="h6 text-muted">Orders</h2><p class="h3 mb-0">@(ViewBag.TotalOrders ?? 326)</p>
 			</div>
 		</div>
 	</div>
 	<div class="col-sm-6 col-xl-3 mb-4">
 		<div class="card shadow-sm h-100">
 			<div class="card-body">
-				<h2 class="h6 text-muted">Products</h2><p class="h3 mb-0">84</p>
+				<h2 class="h6 text-muted">Products</h2><p class="h3 mb-0">@ViewBag.TotalProducts</p>
 			</div>
 		</div>
 	</div>
 	<div class="col-sm-6 col-xl-3 mb-4">
 		<div class="card shadow-sm h-100">
 			<div class="card-body">
-				<h2 class="h6 text-muted">Revenue</h2><p class="h3 mb-0">$12,580</p>
+				<h2 class="h6 text-muted">Revenue</h2><p class="h3 mb-0">552,580 VNĐ</p>
 			</div>
 		</div>
 	</div>

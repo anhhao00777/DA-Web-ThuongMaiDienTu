@@ -1,0 +1,82 @@
+@model EcoWebApp.Models.ProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container-fluid px-0 py-4">
+    <div class="d-flex align-items-center mb-4">
+        <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mr-3"
+             style="width: 52px; height: 52px;">
+            <i class="fa fa-user fa-lg" aria-hidden="true"></i>
+        </div>
+        <div>
+            <h1 class="h3 mb-1">@Model.UserName Profile</h1>
+        </div>
+    </div>
+
+    @if (ViewBag.Message != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @ViewBag.Message
+            <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                <span aria-hidden="true">&times;</span>
+            </button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h2 class="h5 mb-0">Personal information</h2>
+        </div>
+        <div class="card-body p-4">
+            <div class="form-group">
+                <label asp-for="FullName" class="font-weight-bold"></label>
+                <input asp-for="FullName" class="form-control" value="@Model.FullName"  readonly/>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="UserName" class="font-weight-bold"></label>
+                <input asp-for="UserName" class="form-control" value="@Model.UserName" readonly />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Email" class="font-weight-bold"></label>
+                <input asp-for="Email" class="form-control" value="@Model.Email" readonly />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="PhoneNumber" class="font-weight-bold"></label>
+                <input asp-for="PhoneNumber" class="form-control" readonly
+                       value="@(string.IsNullOrEmpty(Model.PhoneNumber) ? "Chưa cập nhật" : Model.PhoneNumber)" />
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Address" class="font-weight-bold"></label>
+                <textarea asp-for="Address" class="form-control" rows="3" readonly
+                          value="@(string.IsNullOrEmpty(Model.Address) ? "Chưa cập nhật" : Model.Address)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="CreatedAt" class="font-weight-bold"></label>
+                <input asp-for="CreatedAt" class="form-control" type="text"
+                    value="@Model.CreatedAt.ToString("dd/MM/yyyy")" readonly>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer bg-white ">
+        
+        <a asp-action="Edit" class="btn btn-primary" style="margin-right: 16px;">
+            Edit
+        </a>
+
+        <a asp-action="ChangePassword" class="btn btn-outline-secondary" style="font-weight: bold;">
+            Change Password
+        </a>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
