@@ -85,6 +85,11 @@ if (!app.Environment.IsDevelopment()) {
 /// 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+//
+var cultureInfo = new CultureInfo("vi-VN");
+cultureInfo.NumberFormat.CurrencySymbol = "VNĐ";
+CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
+CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 app.UseRouting();
 
 app.UseAuthentication();
