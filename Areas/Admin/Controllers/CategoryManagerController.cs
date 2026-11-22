@@ -115,7 +115,9 @@ public class CategoryManagerController : Controller
         {
             try
             {
-                _context.Update(category);
+                // _context.Update(category);
+                existingCategory.Name = category.Name;
+                existingCategory.Description = category.Description;
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
