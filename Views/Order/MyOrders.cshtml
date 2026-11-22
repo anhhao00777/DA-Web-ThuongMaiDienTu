@@ -78,7 +78,7 @@
                                     @if (order.OrderItems != null && order.OrderItems.Any())
                                     {
                                         var firstItem = order.OrderItems.First();
-                                        <span>@(firstItem.Product?.Name ?? $"SP #{firstItem.ProductId}") <strong>(x@firstItem.Quantity)</strong></span>
+                                        <span>@(firstItem.Product?.Name ?? $"SP #{firstItem.ProductId}") <strong>(x@(firstItem.Quantity))</strong></span>
                                         if (order.OrderItems.Count > 1)
                                         {
                                             <small class="text-muted d-block">+ @(order.OrderItems.Count - 1) sản phẩm khác</small>
