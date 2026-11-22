@@ -40,9 +40,9 @@
         </form>
     </td>
     <td class="align-middle text-right font-weight-bold">
-        $@((Model.Product?.Price ?? 0).ToString("F2"))
+        @((Model.Product?.Price ?? 0).ToString("#,##0")) VND
         <div class="small text-muted font-weight-normal">
-            Subtotal: $@(((Model.Product?.Price ?? 0) * Model.Quantity).ToString("F2"))
+            Subtotal: @(((Model.Product?.Price ?? 0) * Model.Quantity).ToString("#,##0")) VND
         </div>
     </td>
     <td class="align-middle text-center">

@@ -61,7 +61,8 @@
                     <div class="d-flex align-items-center">
                         <span class="mr-3 font-weight-bold">
                             Total (<span id="cartTotalItems">@Model.Sum(x => x.Quantity)</span> items):
-                            <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">$@totalAmount.ToString("F2")</span>
+                            <!-- <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">$@totalAmount.ToString("F2")</span> -->
+                            <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">$@totalAmount.ToString("#,##0") VND</span>
                         </span>
                         <form id="cartCheckoutForm" asp-controller="Order" asp-action="Checkout" method="get" class="d-inline">
                             <button type="submit" id="btnCheckout" class="btn btn-success btn-sm">
