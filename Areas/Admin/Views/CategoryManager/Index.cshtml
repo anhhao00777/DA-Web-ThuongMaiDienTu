@@ -73,10 +73,14 @@
                                        class="btn btn-sm btn-outline-primary" aria-label="Edit @category.Name">
                                         Edit
                                     </a>
-                                    <a asp-area="Admin" asp-controller="CategoryManager" asp-action="Delete" asp-route-id="@category.Id"
-                                       class="btn btn-sm btn-outline-danger" aria-label="Delete @category.Name">
-                                        Delete
-                                    </a>
+                                    <form method="POST">
+                                        @if (category.IsDeleted) {
+                                                <button class="btn btn-sm btn-outline-primary" type="submit" asp-controller="CategoryManager" asp-action="Delete" asp-route-Id="@category.Id">Restore</button>
+                                            } else {
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" asp-controller="CategoryManager" asp-action="Delete" asp-route-Id="@category.Id">Delete</button>
+                                                
+                                            }
+                                        </form>
                                 </td>
                             </tr>
                         }

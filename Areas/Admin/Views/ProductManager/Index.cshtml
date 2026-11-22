@@ -43,8 +43,7 @@
                             <th scope="col">Price</th>
                             <th scope="col">Stock</th>
                             <th scope="col">Image</th>
-                            <th scope="col">IsActive</th>
-                            <th scope="col">IsDeleted</th>
+                            <th scope="col">Status</th>
                             <th scope="col">CreatedAt</th>
                             <th scope="col" class="text-right">Actions</th>
                         </tr>
@@ -67,17 +66,12 @@
                                          style="width: 54px; height: 72px; object-fit: cover;">
                                 </td>
                                 <td class="align-middle">
-                                    @if (product.IsActive) {
+                                    @if (product.IsActive && !product.IsDeleted) {
+                                        <span class="badge badge-success">Active</span>
+                                    } else if(!product.IsActive && product.IsDeleted) {
                                         <span class="badge badge-secondary">Hidden</span>
                                     } else {
-                                        <span class="badge badge-success">Active</span>
-                                    }
-                                </td>
-                                <td class="align-middle">
-                                    @if (product.IsDeleted) {
-                                        <span class="badge badge-secondary">Deleted</span>
-                                    } else {
-                                        <span class="badge badge-success">Active</span>
+                                        <span class="badge badge-secondary">Hidden</span>
                                     }
                                 </td>
                                 <td class="text-muted align-middle">
@@ -92,10 +86,14 @@
                                        class="btn btn-sm btn-outline-primary" aria-label="Edit @product.Name">
                                         Edit
                                     </a>
-                                    <a asp-area="Admin" asp-controller="ProductManager" asp-action="Delete" asp-route-id="@product.Id"
-                                       class="btn btn-sm btn-outline-danger" aria-label="Delete @product.Name">
-                                        Delete
-                                    </a>
+                                    <form method="POST">
+                                        @if (product.IsDeleted) {
+                                                <button class="btn btn-sm btn-outline-primary" type="submit" asp-controller="ProductManager" asp-action="Delete" asp-route-Id="@product.Id">Restore</button>
+                                            } else {
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" asp-controller="ProductManager" asp-action="Delete" asp-route-Id="@product.Id">Delete</button>
+                                                
+                                            }
+                                        </form>
                                 </td>
                             </tr>
                         }

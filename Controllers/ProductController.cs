@@ -12,7 +12,7 @@ namespace EcoWebApp.Controllers {
         }
         [Route("/Product/{id}")]
         public async Task<IActionResult> Index(int id) {
-            var product = await _context.Products.FirstOrDefaultAsync(p => p.Id == id);
+            var product = await _context.Products.Include(p=>p.Category).FirstOrDefaultAsync(p => p.Id == id);
             if(product == null) {
                 return Error();
             }

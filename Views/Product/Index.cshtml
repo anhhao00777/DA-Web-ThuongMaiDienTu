@@ -4,14 +4,13 @@
     ViewData["Title"] = Model.Product.Name;
 }
 
-<div class="container my-4">
+<div class="container-fluid">
     <nav aria-label="breadcrumb">
-        <ol class="breadcrumb bg-white px-0 mb-3">
+        <ol class="breadcrumb bg-white px-0 mb-3 pl-3">
             <li class="breadcrumb-item">
                 <a asp-controller="Home" asp-action="Index">Home</a>
             </li>
-            @if (Model.Product.Category != null)
-            {
+            @if (Model.Product.Category != null) {
                 <li class="breadcrumb-item">
                     <a asp-controller="Category" asp-action="Index" asp-route-id="@Model.Product.CategoryId">@Model.Product.Category.Name</a>
                 </li>
@@ -54,31 +53,31 @@
                     {
                         <p class="text-success mb-3">
                             <i class="fa fa-check-circle mr-1" aria-hidden="true"></i>
-                            In stock (@Model.Product.Stock available)
+                            Kho: (@Model.Product.Stock available)
                         </p>
                     }
                     else
                     {
                         <p class="text-danger mb-3">
                             <i class="fa fa-times-circle mr-1" aria-hidden="true"></i>
-                            Out of stock
+                            Hết Hàng
                         </p>
                     }
 
                     @if (!string.IsNullOrWhiteSpace(Model.Product.Author))
                     {
-                        <p class="mb-2"><strong>Author:</strong> @Model.Product.Author</p>
+                        <p class="mb-2"><strong>Tác Giả:</strong> @Model.Product.Author</p>
                     }
                     @if (!string.IsNullOrWhiteSpace(Model.Product.Publisher))
                     {
-                        <p class="mb-2"><strong>Publisher:</strong> @Model.Product.Publisher</p>
+                        <p class="mb-2"><strong>Nhà Xuất Bản:</strong> @Model.Product.Publisher</p>
                     }
 
                     <hr class="my-4">
 
                     <form method="post">
                         <div class="form-group">
-                            <label for="quantity" class="font-weight-bold">Quantity</label>
+                            <label for="quantity" class="font-weight-bold">Số Lượng</label>
                             <input id="quantity" class="form-control" type="number" name="quantity"
                                    value="1" min="1" max="@Model.Product.Stock" style="max-width: 120px;"
                                    disabled="@(Model.Product.Stock <= 0)">
@@ -87,12 +86,12 @@
                             <button type="submit" class="btn btn-primary px-4 mr-2 mb-2"
                                     asp-controller="Cart" asp-action="AddToCart" asp-route-id="@Model.Product.Id"
                                     disabled="@(Model.Product.Stock <= 0)">
-                                <i class="fa fa-shopping-cart mr-2" aria-hidden="true"></i>Add to cart
+                                <i class="fa fa-shopping-cart mr-2" aria-hidden="true"></i>Thêm Vào Giỏ Hàng
                             </button>
                             <button type="submit" class="btn btn-outline-primary px-4 mb-2"
-                                    asp-controller="Product" asp-action="BuyNow" asp-route-id="@Model.Product.Id"
+                                    asp-controller="Order" asp-action="CheckOut" asp-route-id="@Model.Product.Id"
                                     disabled="@(Model.Product.Stock <= 0)">
-                                Buy now
+                                Mua Ngay
                             </button>
                         </div>
                     </form>
@@ -102,7 +101,7 @@
             @if (!string.IsNullOrWhiteSpace(Model.Product.Description))
             {
                 <div class="border-top mt-4 pt-4">
-                    <h2 class="h5 font-weight-bold mb-3">Product description</h2>
+                    <h2 class="h5 font-weight-bold mb-3">Mô Tả</h2>
                     <p class="text-secondary mb-0">@Model.Product.Description</p>
                 </div>
             }
