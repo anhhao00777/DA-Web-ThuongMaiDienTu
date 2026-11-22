@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="EcoWebApp.Tests\**" />
+    <Content Remove="EcoWebApp.Tests\**" />
+    <EmbeddedResource Remove="EcoWebApp.Tests\**" />
+    <None Remove="EcoWebApp.Tests\**" />
     <Content Remove="appsettings.Development.json" />
   </ItemGroup>
 
