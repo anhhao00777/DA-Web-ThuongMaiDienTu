@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 using System.Globalization;
 
 
@@ -39,8 +40,8 @@ builder.Services.ConfigureApplicationCookie(options => {
 
 ///
 /// Login with Google - Optional
-string GoogleClientId = builder.Configuration["Authentication:Google:ClientId"];
-if (GoogleClientId != null) {
+string GoogleClientId = builder.Configuration["Authentication:Google:ClientId"] ?? "";
+if (!GoogleClientId.IsNullOrEmpty()) {
     builder.Services.AddAuthentication(o => {
         o.DefaultChallengeScheme = GoogleOpenIdConnectDefaults.AuthenticationScheme;
         o.DefaultForbidScheme = GoogleOpenIdConnectDefaults.AuthenticationScheme;

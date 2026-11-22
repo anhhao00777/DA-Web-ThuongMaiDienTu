@@ -62,16 +62,17 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in Model.OrderItems)
-                    {
-                        <tr>
-                            <td class="align-middle font-weight-bold">
-                                @(item.Product?.Name ?? $"Sản phẩm #{item.ProductId}")
-                            </td>
-                            <td class="align-middle text-center">x @item.Quantity</td>
-                            <td class="align-middle text-right">$@item.Price.ToString("F2")</td>
-                            <td class="align-middle text-right font-weight-bold">$@((item.Price * item.Quantity).ToString("F2"))</td>
-                        </tr>
+                    @if (Model.OrderItems != null) {
+                        foreach (var item in Model.OrderItems) {
+                            <tr>
+                                <td class="align-middle font-weight-bold">
+                                    @(item.Product?.Name ?? $"Sản phẩm #{item.ProductId}")
+                                </td>
+                                <td class="align-middle text-center">x @item.Quantity</td>
+                                <td class="align-middle text-right">$@item.Price.ToString("F2")</td>
+                                <td class="align-middle text-right font-weight-bold">$@((item.Price * item.Quantity).ToString("F2"))</td>
+                            </tr>
+                        }
                     }
                 </tbody>
                 <tfoot class="bg-light">

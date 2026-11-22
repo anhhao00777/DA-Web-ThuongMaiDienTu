@@ -51,10 +51,10 @@
                             }
                             <div class="mt-auto d-flex justify-content-between align-items-center">
                                 <small class="text-muted">
-                                    @(category.Products?.Count ?? 0) products
+                                    @(category?.Products?.Count ?? 0) products
                                 </small>
                                 <a class="btn btn-outline-primary btn-sm"
-                                   asp-controller="Category" asp-action="Index" asp-route-id="@category.Id">
+                                   asp-controller="Category" asp-action="Index" asp-route-id="@category?.Id">
                                     Browse category
                                 </a>
                             </div>

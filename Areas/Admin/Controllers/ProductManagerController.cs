@@ -245,7 +245,7 @@ public class ProductManagerController : Controller
     }
     private async Task<string> SaveImageAsync(IFormFile imageFile) {
         if (imageFile == null || imageFile.Length == 0) {
-            return null;
+            return string.Empty;
         }
         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "uploads", "products");
         if (!Directory.Exists(uploadsFolder)) {
