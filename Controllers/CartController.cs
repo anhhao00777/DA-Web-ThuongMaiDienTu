@@ -142,7 +142,8 @@ namespace EcoWebApp.Controllers {
                 }
 
                 await _context.SaveChangesAsync();
-                return RedirectToAction("Index", "Cart");
+                TempData["addCart"] = "Đã Thêm Vào Giỏ Hàng";
+                return RedirectToAction("Index", "Product", new{ id});
             }
 
             return Unauthorized();
