@@ -6,8 +6,7 @@
         @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
         {
             <div class="embed-responsive embed-responsive-4by3">
-                <img class="embed-responsive-item" src="@Model.ImageUrl" alt="@Model.Name"
-                     style="object-fit: cover;">
+                <img class="embed-responsive-item object-fit-contain" src="@Model.ImageUrl" alt="@Model.Name">
             </div>
         }
         else

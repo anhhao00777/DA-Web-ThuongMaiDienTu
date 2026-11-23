@@ -1,0 +1,19 @@
+﻿@model EcoWebApp.Models.DTOs.HomeViewModel
+@{
+    ViewData["Title"] = "Xem Thêm - " + Model.PageControl.CurrentPage;
+}
+
+
+<div>
+    <partial name="Partials/PagedRoute" model="@Model.PageControl" />
+
+    <div class="row">
+
+        @foreach (var product in Model.Products) {
+            <partial name="Partials/ProductItem" model="product" />
+        }
+    </div>
+
+    <partial name="Partials/PagedRoute" model="@Model.PageControl" />
+
+</div>

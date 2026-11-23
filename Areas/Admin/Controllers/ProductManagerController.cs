@@ -227,10 +227,10 @@ public class ProductManagerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var product = await _context.Products.FindAsync(id);
+        var product = await _context.Products.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == id);
         if (product != null)
         {
-            product.IsDeleted = true; // xóa mềm
+            product.IsDeleted = !product.IsDeleted; // xóa mềm - switch
             _context.Products.Update(product);
         }
 
@@ -245,7 +245,7 @@ public class ProductManagerController : Controller
     }
     private async Task<string> SaveImageAsync(IFormFile imageFile) {
         if (imageFile == null || imageFile.Length == 0) {
-            return null;
+            return string.Empty;
         }
         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "uploads", "products");
         if (!Directory.Exists(uploadsFolder)) {

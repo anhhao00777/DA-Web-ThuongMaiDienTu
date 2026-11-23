@@ -10,8 +10,8 @@ namespace EcoWebApp.Models
         public string CurrentPassword { get; set; } =string.Empty;
 
         [Required(ErrorMessage = "Please enter your new password.")]
-        [StringLength(100,ErrorMessage = "The new password must be at least 6 characters long.",
-            MinimumLength = 6)]
+        [StringLength(100,ErrorMessage = "The new password must be at least 8 characters long.",
+            MinimumLength = 8)]
         [DataType(DataType.Password)]
         [Display(Name = "New Password")]
         public string NewPassword { get; set; } = string.Empty;

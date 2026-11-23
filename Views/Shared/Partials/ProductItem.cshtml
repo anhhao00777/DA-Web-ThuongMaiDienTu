@@ -1,14 +1,13 @@
 @model EcoWebApp.Models.Product
 
-<div class="col-lg-4 col-md-6 mb-4">
+<div class="col-lg-3 col-md-6 mb-4">
     <article class="card h-100 border rounded-0 shadow-sm">
         <a class="d-block bg-light rounded-0" asp-controller="Product" asp-action="Index" asp-route-id="@Model.Id"
            aria-label="View @Model.Name">
             @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
             {
                 <div class="embed-responsive embed-responsive-4by3">
-                    <img class="embed-responsive-item rounded-0" src="@Model.ImageUrl" alt="@Model.Name"
-                         style="object-fit: cover;">
+                    <img class="embed-responsive-item rounded-0 object-fit-contain" src="@Model.ImageUrl" alt="@Model.Name">
                 </div>
             }
             else

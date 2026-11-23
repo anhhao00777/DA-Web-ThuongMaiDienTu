@@ -157,10 +157,10 @@ public class CategoryManagerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var category = await _context.Categories.FindAsync(id);
+        var category = await _context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == id);
         if (category != null)
         {
-            category.IsDeleted = true; //  xóa mềm
+            category.IsDeleted = !category.IsDeleted; //  xóa mềm - switch
             _context.Categories.Update(category);
         }
 

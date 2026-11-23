@@ -38,8 +38,8 @@ namespace EcoWebApp.Controllers
             var profile = new ProfileViewModel
             {
                 FullName = user.FullName,
-                UserName = user.UserName,
-                Email = user.Email,
+                UserName = user.UserName ?? "",
+                Email = user.Email ?? "",
                 PhoneNumber = user.PhoneNumber ?? "Chưa cập nhật",
                 Address = user.Address ?? "Chưa cập nhật",
                 CreatedAt = user.CreatedAt
@@ -61,8 +61,8 @@ namespace EcoWebApp.Controllers
             var profile = new ProfileViewModel
             {
                 FullName = user.FullName,
-                UserName = user.UserName,
-                Email = user.Email,
+                UserName = user.UserName ?? "",
+                Email = user.Email ?? "",
                 PhoneNumber = user.PhoneNumber ,
                 Address = user.Address,
                 CreatedAt = user.CreatedAt

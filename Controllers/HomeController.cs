@@ -1,5 +1,6 @@
 using EcoWebApp.Data;
 using EcoWebApp.Models;
+using EcoWebApp.Models.DTOs;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -13,12 +14,37 @@ namespace EcoWebApp.Controllers {
             _context = context;
         }
         public async Task<IActionResult> Index() {
-            var products = await _context.Products.Where(p => (p.Stock > 0)).OrderBy(p => p.CreatedAt).Take(15).ToListAsync();
-            return View(products);
+            var products = await _context.Products.Where(p => (p.Stock > 0)).Include(p=>p.Category).OrderByDescending(p => p.CreatedAt).Take(15).AsNoTracking().ToListAsync();
+            var viewModel = new HomeViewModel {
+                Products = products
+            };
+            return View(viewModel);
         }
 
         public IActionResult Privacy() {
             return View();
+        }
+
+        public async Task<IActionResult> ViewMore(int page = 1) {
+            var products = _context.Products.Where(p => (p.Stock > 0)).Include(p => p.Category).OrderByDescending(p => p.CreatedAt);
+
+            var paginatedProducts = await PaginatedList<Product>.CreateAsync(
+                products,
+                page,
+                15);
+
+            var pageControl = new PageControlViewModel {
+                TotalPages = paginatedProducts.TotalPages,
+                CurrentPage = page,
+                Controller = "Home",
+                Action = "ViewMore"
+            };
+            var viewModel = new HomeViewModel {
+                PageControl = pageControl,
+                Products = products
+            };
+
+            return View(viewModel);
         }
 
         [HttpGet]

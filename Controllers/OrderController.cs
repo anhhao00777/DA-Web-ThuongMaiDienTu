@@ -183,7 +183,100 @@ namespace EcoWebApp.Controllers
             ViewBag.OrderId = orderId;
             return View();
         }
-           private async Task ReloadCartItemsForVm(CheckoutViewModel vm, List<int> selectedIds)
+
+        // GET: /Order/MyOrders
+        [HttpGet]
+        public async Task<IActionResult> MyOrders()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+                return Challenge();
+
+            var orders = await _context.Orders
+                .Where(o => o.UserId == userId)
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+
+            return View(orders);
+        }
+
+        // GET: /Order/Details/{id}
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+                return Challenge();
+
+            var order = await _context.Orders
+                .Include(o => o.OrderItems)
+                    .ThenInclude(oi => oi.Product)
+                .FirstOrDefaultAsync(o => o.Id == id);
+
+            if (order == null)
+                return NotFound();
+
+            if (order.UserId != userId)
+                return Forbid();
+
+            return View(order);
+        }
+
+        // POST: /Order/CancelOrder/{id}
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelOrder(int id)
+        {
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
+                return Challenge();
+
+            using var transaction = await _context.Database.BeginTransactionAsync();
+            try
+            {
+                var order = await _context.Orders
+                    .Include(o => o.OrderItems)
+                        .ThenInclude(oi => oi.Product)
+                    .FirstOrDefaultAsync(o => o.Id == id);
+
+                if (order == null)
+                    return NotFound();
+
+                if (order.UserId != userId)
+                    return Forbid();
+
+                if (order.Status != "Pending")
+                {
+                    TempData["Error"] = "Chỉ có thể hủy đơn hàng khi đang ở trạng thái Chờ xác nhận.";
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+
+                order.Status = "Cancelled";
+                foreach (var item in order.OrderItems)
+                {
+                    if (item.Product != null)
+                    {
+                        item.Product.Stock += item.Quantity;
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                TempData["Success"] = $"Đã hủy đơn hàng #{order.Id} và hoàn trả số lượng tồn kho.";
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                TempData["Error"] = "Đã xảy ra lỗi khi hủy đơn hàng. Vui lòng thử lại.";
+            }
+
+            return RedirectToAction(nameof(MyOrders));
+        }
+
+        private async Task ReloadCartItemsForVm(CheckoutViewModel vm, List<int> selectedIds)
         {
             var userId = _userManager.GetUserId(User);
             var query  = _context.CartItems.Include(c => c.Product).Where(c => c.UserId == userId);
