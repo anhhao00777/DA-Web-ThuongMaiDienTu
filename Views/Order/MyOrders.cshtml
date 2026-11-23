@@ -64,11 +64,11 @@
                         {
                             var (badgeClass, statusText) = order.Status switch
                             {
-                                "Pending"   => ("badge-warning text-dark", "Chờ xác nhận"),
-                                "Shipping"  => ("badge-info", "Đang giao"),
-                                "Completed" => ("badge-success", "Hoàn thành"),
-                                "Cancelled" => ("badge-danger", "Đã hủy"),
-                                _           => ("badge-secondary", order.Status)
+                                (byte)EcoWebApp.Models.OrderStatus.Pending   => ("badge-warning text-dark", "Chờ xác nhận"),
+                                (byte)EcoWebApp.Models.OrderStatus.Shipping  => ("badge-info", "Đang giao"),
+                                (byte)EcoWebApp.Models.OrderStatus.Completed => ("badge-success", "Hoàn thành"),
+                                (byte)EcoWebApp.Models.OrderStatus.Cancelled => ("badge-danger", "Đã hủy"),
+                                _                                            => ("badge-secondary", order.Status.ToString())
                             };
 
                             <tr>
@@ -95,7 +95,7 @@
                                     <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary">
                                         Chi tiết
                                     </a>
-                                    @if (order.Status == "Pending")
+                                    @if (order.Status == (byte)EcoWebApp.Models.OrderStatus.Pending)
                                     {
                                         <form asp-action="CancelOrder" asp-route-id="@order.Id" method="post" class="d-inline"
                                               onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng #@order.Id không?');">

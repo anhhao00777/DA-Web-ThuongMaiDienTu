@@ -319,8 +319,15 @@ namespace EcoWebApp.Data
             context.Products.AddRange(products);
             await context.SaveChangesAsync();
 
-            // 5. Seed 10 Đơn hàng mẫu với đầy đủ 5 trạng thái
-            string[] statuses = { "pending", "processing", "shipping", "completed", "cancelled" };
+            // 5. Seed 10 Đơn hàng mẫu với đầy đủ 4 trạng thái chuẩn Enum (kiểu byte)
+            byte[] statuses =
+            {
+                (byte)OrderStatus.Pending,
+                (byte)OrderStatus.Shipping,
+                (byte)OrderStatus.Completed,
+                (byte)OrderStatus.Cancelled
+            };
+
             string[] notes =
             {
                 "Giao giờ hành chính giúp mình nhé.",
@@ -338,7 +345,7 @@ namespace EcoWebApp.Data
                 int qty1 = (i % 2) + 1;
                 int qty2 = 1;
 
-                var orderTime = DateTime.Now.AddDays(-(10 - i)).AddHours(i * 2);
+                var orderTime = DateTime.UtcNow.AddDays(-(10 - i));
 
                 var order = new Order
                 {

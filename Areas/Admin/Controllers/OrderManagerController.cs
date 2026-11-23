@@ -16,12 +16,12 @@ namespace EcoWebApp.Areas.Admin.Controllers
 
         private readonly ApplicationDbContext _context;
 
-        private static readonly Dictionary<string, List<string>> _allowedTransitions = new()
+        private static readonly Dictionary<byte, List<byte>> _allowedTransitions = new()
         {
-            { "Pending",   new List<string> { "Shipping", "Cancelled" } },
-            { "Shipping",  new List<string> { "Completed", "Cancelled" } },
-            { "Completed", new List<string>() },
-            { "Cancelled", new List<string>() }
+            { (byte)OrderStatus.Pending,   new List<byte> { (byte)OrderStatus.Shipping, (byte)OrderStatus.Cancelled } },
+            { (byte)OrderStatus.Shipping,  new List<byte> { (byte)OrderStatus.Completed, (byte)OrderStatus.Cancelled } },
+            { (byte)OrderStatus.Completed, new List<byte>() },
+            { (byte)OrderStatus.Cancelled, new List<byte>() }
         };
 
         public OrderManagerController(ApplicationDbContext context)
@@ -29,24 +29,34 @@ namespace EcoWebApp.Areas.Admin.Controllers
             _context = context;
         }
 
-        // GET: /Admin/Orders?status=Pending
+        // GET: /Admin/Orders?status=0
         [HttpGet("/Admin/Orders")]
         [HttpGet("/Admin/OrderManager")]
-        public async Task<IActionResult> Manage(string? status)
+        public async Task<IActionResult> Manage(byte? status)
         {
             var query = _context.Orders
                 .Include(o => o.OrderItems!)
                     .ThenInclude(oi => oi.Product)
                 .AsQueryable();
 
-            if (!string.IsNullOrWhiteSpace(status) && _allowedTransitions.ContainsKey(status))
+            if (status.HasValue && _allowedTransitions.ContainsKey(status.Value))
             {
-                query = query.Where(o => o.Status == status);
+                query = query.Where(o => o.Status == status.Value);
             }
 
+            // Sắp xếp đơn hàng theo thời gian sớm nhất (FIFO - đơn đặt trước xử lý trước)
             var orders = await query
-                .OrderByDescending(o => o.CreatedAt)
+                .OrderBy(o => o.CreatedAt)
                 .ToListAsync();
+
+            // Tổng số lượng đơn hàng theo thời gian (Hôm nay & Tháng này)
+            var now = DateTime.UtcNow;
+            var startOfToday = now.Date;
+            var startOfMonth = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+
+            ViewBag.TodayOrdersCount = await _context.Orders.CountAsync(o => o.CreatedAt >= startOfToday);
+            ViewBag.MonthOrdersCount = await _context.Orders.CountAsync(o => o.CreatedAt >= startOfMonth);
+            ViewBag.AllOrdersCount = await _context.Orders.CountAsync();
 
             ViewBag.CurrentStatus = status;
             ViewBag.AllowedTransitions = _allowedTransitions;
@@ -57,7 +67,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
         [HttpPost("/Admin/Order/UpdateStatus")]
         [HttpPost("/Admin/OrderManager/UpdateStatus")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStatus(int id, string newStatus, string? returnStatus)
+        public async Task<IActionResult> UpdateStatus(int id, byte newStatus, byte? returnStatus)
         {
             var order = await _context.Orders
                 .Include(o => o.OrderItems!)
@@ -78,7 +88,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             }
 
             // Hoàn trả tồn kho nếu hủy đơn
-            if (newStatus == "Cancelled" && order.OrderItems != null)
+            if (newStatus == (byte)OrderStatus.Cancelled && order.OrderItems != null)
             {
                 foreach (var item in order.OrderItems)
                 {
@@ -97,22 +107,19 @@ namespace EcoWebApp.Areas.Admin.Controllers
         }
 
         // ---- Helpers ----
-        private static bool CanTransition(string? currentStatus, string? nextStatus)
+        private static bool CanTransition(byte currentStatus, byte nextStatus)
         {
-            if (string.IsNullOrWhiteSpace(currentStatus) || string.IsNullOrWhiteSpace(nextStatus))
-                return false;
-
             return _allowedTransitions.TryGetValue(currentStatus, out var validNext)
                    && validNext.Contains(nextStatus);
         }
 
-        private static string GetStatusText(string? status) => status switch
+        private static string GetStatusText(byte status) => (OrderStatus)status switch
         {
-            "Pending"   => "Chờ xác nhận",
-            "Shipping"  => "Đang giao",
-            "Completed" => "Hoàn thành",
-            "Cancelled" => "Đã hủy",
-            _           => "Không xác định"
+            OrderStatus.Pending   => "Chờ xác nhận",
+            OrderStatus.Shipping  => "Đang giao",
+            OrderStatus.Completed => "Hoàn thành",
+            OrderStatus.Cancelled => "Đã hủy",
+            _                     => "Không xác định"
         };
     }
 }

@@ -14,12 +14,12 @@ namespace EcoWebApp.Controllers
         private readonly UserManager<User> _userManager;
 
         // Máy trạng thái 1 chiều (TM-13): Pending -> Shipping -> Completed hoặc -> Cancelled (không cho đi ngược)
-        private static readonly Dictionary<string, List<string>> _allowedTransitions = new()
+        private static readonly Dictionary<byte, List<byte>> _allowedTransitions = new()
         {
-            { "Pending",   new List<string> { "Shipping", "Cancelled" } },
-            { "Shipping",  new List<string> { "Completed", "Cancelled" } },
-            { "Completed", new List<string>() },
-            { "Cancelled", new List<string>() }
+            { (byte)OrderStatus.Pending,   new List<byte> { (byte)OrderStatus.Shipping, (byte)OrderStatus.Cancelled } },
+            { (byte)OrderStatus.Shipping,  new List<byte> { (byte)OrderStatus.Completed, (byte)OrderStatus.Cancelled } },
+            { (byte)OrderStatus.Completed, new List<byte>() },
+            { (byte)OrderStatus.Cancelled, new List<byte>() }
         };
 
         public OrderController(ApplicationDbContext context, UserManager<User> userManager)
@@ -155,7 +155,7 @@ namespace EcoWebApp.Controllers
                     Phone        = shippingInfo.PhoneNumber,
                     Note         = shippingInfo.Note,
                     TotalAmount  = totalAmount,
-                    Status       = "Pending",
+                    Status       = (byte)OrderStatus.Pending,
                     CreatedAt    = DateTime.UtcNow,
                     OrderItems   = orderItems
                 };
@@ -247,13 +247,13 @@ namespace EcoWebApp.Controllers
                 if (order.UserId != userId)
                     return Forbid();
 
-                if (order.Status != "Pending")
+                if (order.Status != (byte)OrderStatus.Pending)
                 {
                     TempData["Error"] = "Chỉ có thể hủy đơn hàng khi đang ở trạng thái Chờ xác nhận.";
                     return RedirectToAction(nameof(Details), new { id });
                 }
 
-                order.Status = "Cancelled";
+                order.Status = (byte)OrderStatus.Cancelled;
                 foreach (var item in order.OrderItems)
                 {
                     if (item.Product != null)

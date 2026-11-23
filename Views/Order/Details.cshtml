@@ -4,11 +4,11 @@
     ViewData["Title"] = $"Chi tiết đơn hàng #{Model.Id}";
     var (badgeClass, statusText) = Model.Status switch
     {
-        "Pending"   => ("badge-warning text-dark", "Chờ xác nhận"),
-        "Shipping"  => ("badge-info", "Đang giao"),
-        "Completed" => ("badge-success", "Hoàn thành"),
-        "Cancelled" => ("badge-danger", "Đã hủy"),
-        _           => ("badge-secondary", Model.Status)
+        (byte)EcoWebApp.Models.OrderStatus.Pending   => ("badge-warning text-dark", "Chờ xác nhận"),
+        (byte)EcoWebApp.Models.OrderStatus.Shipping  => ("badge-info", "Đang giao"),
+        (byte)EcoWebApp.Models.OrderStatus.Completed => ("badge-success", "Hoàn thành"),
+        (byte)EcoWebApp.Models.OrderStatus.Cancelled => ("badge-danger", "Đã hủy"),
+        _                                            => ("badge-secondary", Model.Status.ToString())
     };
 }
 
@@ -87,7 +87,7 @@
         </div>
     </div>
 
-    @if (Model.Status == "Pending")
+    @if (Model.Status == (byte)EcoWebApp.Models.OrderStatus.Pending)
     {
         <div class="text-right">
             <form asp-action="CancelOrder" asp-route-id="@Model.Id" method="post"

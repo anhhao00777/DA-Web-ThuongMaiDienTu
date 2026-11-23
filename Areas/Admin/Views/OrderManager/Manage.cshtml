@@ -1,36 +1,41 @@
+@using EcoWebApp.Models
 @model IEnumerable<EcoWebApp.Models.Order>
 
 @{
     ViewData["Title"] = "Order Manager";
 
-    string? currentStatus = ViewBag.CurrentStatus as string;
-    var transitions = ViewBag.AllowedTransitions as Dictionary<string, List<string>> ?? new();
+    byte? currentStatus = ViewBag.CurrentStatus as byte?;
+    var transitions = ViewBag.AllowedTransitions as Dictionary<byte, List<byte>> ?? new();
 
-    string GetStatusText(string? st) => st switch
+    string GetStatusText(byte st) => (OrderStatus)st switch
     {
-        "Pending"   => "Chờ xác nhận",
-        "Shipping"  => "Đang giao",
-        "Completed" => "Hoàn thành",
-        "Cancelled" => "Đã hủy",
-        _           => st ?? ""
+        OrderStatus.Pending   => "Chờ xác nhận",
+        OrderStatus.Shipping  => "Đang giao",
+        OrderStatus.Completed => "Hoàn thành",
+        OrderStatus.Cancelled => "Đã hủy",
+        _                     => "Không xác định"
     };
 
-    string GetBadgeClass(string? st) => st switch
+    string GetBadgeClass(byte st) => (OrderStatus)st switch
     {
-        "Pending"   => "badge-warning text-dark",
-        "Shipping"  => "badge-info",
-        "Completed" => "badge-success",
-        "Cancelled" => "badge-danger",
-        _           => "badge-secondary"
+        OrderStatus.Pending   => "badge-warning text-dark",
+        OrderStatus.Shipping  => "badge-info",
+        OrderStatus.Completed => "badge-success",
+        OrderStatus.Cancelled => "badge-danger",
+        _                     => "badge-secondary"
     };
 }
 
 <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
     <div>
         <h2 class="font-weight-bold mb-1">Order manager</h2>
-        <p class="text-muted mb-0">Quản lý và cập nhật trạng thái đơn hàng.</p>
+        <p class="text-muted mb-0">Create and manage your orders..</p>
     </div>
-    <span class="text-muted">Tổng cộng: <strong>@(Model?.Count() ?? 0)</strong> đơn</span>
+    <div class="text-right">
+        <span class="badge badge-light border px-3 py-2 mr-1">Hôm nay: <strong>@(ViewBag.TodayOrdersCount ?? 0)</strong> đơn</span>
+        <span class="badge badge-light border px-3 py-2 mr-1">Tháng này: <strong>@(ViewBag.MonthOrdersCount ?? 0)</strong> đơn</span>
+        <span class="badge badge-primary px-3 py-2">Đang hiển thị: <strong>@(Model?.Count() ?? 0)</strong> / @(ViewBag.AllOrdersCount ?? 0) đơn</span>
+    </div>
 </div>
 
 @if (TempData["Error"] != null)
@@ -57,13 +62,13 @@
 <div class="bg-white border rounded p-3 mb-4">
     <div class="font-weight-bold mb-2">Lọc theo trạng thái</div>
     <div class="btn-group flex-wrap" role="group">
-        <a asp-controller="OrderManager" asp-action="Manage" asp-route-status=""
-           class="btn btn-sm @(string.IsNullOrEmpty(currentStatus) ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
+        <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage" asp-route-status=""
+           class="btn btn-sm @(!currentStatus.HasValue ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
             Tất cả
         </a>
-        @foreach (var st in new[] { "Pending", "Shipping", "Completed", "Cancelled" })
+        @foreach (var st in new[] { (byte)OrderStatus.Pending, (byte)OrderStatus.Shipping, (byte)OrderStatus.Completed, (byte)OrderStatus.Cancelled })
         {
-            <a asp-controller="OrderManager" asp-action="Manage" asp-route-status="@st"
+            <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage" asp-route-status="@st"
                class="btn btn-sm @(currentStatus == st ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
                 @GetStatusText(st)
             </a>
@@ -93,7 +98,7 @@
                     {
                         var nextStates = transitions.ContainsKey(order.Status)
                             ? transitions[order.Status]
-                            : new List<string>();
+                            : new List<byte>();
 
                         <tr>
                             <td class="align-middle font-weight-bold">#@order.Id</td>
@@ -128,11 +133,12 @@
                                     <div class="d-flex flex-column" style="gap: 4px;">
                                         @foreach (var next in nextStates)
                                         {
-                                            var btnClass = next == "Cancelled"
+                                            var btnClass = next == (byte)OrderStatus.Cancelled
                                                 ? "btn-outline-danger"
-                                                : (next == "Completed" ? "btn-success" : "btn-warning font-weight-bold");
+                                                : (next == (byte)OrderStatus.Completed ? "btn-success" : "btn-warning font-weight-bold");
 
-                                            <form asp-controller="Order" asp-action="UpdateStatus" method="post" class="m-0">
+                                            <form asp-area="Admin" asp-controller="OrderManager" asp-action="UpdateStatus" method="post" class="m-0"
+                                                  onsubmit="return confirm('Xác nhận chuyển đơn hàng #@order.Id sang trạng thái @GetStatusText(next)?');">
                                                 @Html.AntiForgeryToken()
                                                 <input type="hidden" name="id" value="@order.Id" />
                                                 <input type="hidden" name="newStatus" value="@next" />
