@@ -48,7 +48,8 @@ namespace EcoWebApp.Data
                 new User { UserName = "user2@example.com", Email = "user2@example.com", FullName = "Trần Hoàng Nam", Phone = "0912345672", Address = "78 Hai Bà Trưng, Quận 3, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-18) },
                 new User { UserName = "user3@example.com", Email = "user3@example.com", FullName = "Lê Thị Thu Hà", Phone = "0912345673", Address = "12 Võ Văn Tần, Quận 3, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-15) },
                 new User { UserName = "user4@example.com", Email = "user4@example.com", FullName = "Phạm Quốc Bảo", Phone = "0912345674", Address = "90 Điện Biên Phủ, Bình Thạnh, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-10) },
-                new User { UserName = "user5@example.com", Email = "user5@example.com", FullName = "Vũ Ngọc Lan", Phone = "0912345675", Address = "34 Cách Mạng Tháng 8, Quận 10, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-7) }
+                new User { UserName = "user5@example.com", Email = "user5@example.com", FullName = "Vũ Ngọc Lan", Phone = "0912345675", Address = "34 Cách Mạng Tháng 8, Quận 10, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-7) },
+                new User { UserName = "user6@example.com", Email = "user6@example.com", FullName = "Vũ Minh Hà", Phone = "0912345894", Address = "115 Điện Biên Phủ, Quận Bình Thạnh, TP.HCM", EmailConfirmed = true, IsActive = true, CreatedAt = DateTime.Now.AddDays(-14) }
             };
 
             var customers = new List<User>();
