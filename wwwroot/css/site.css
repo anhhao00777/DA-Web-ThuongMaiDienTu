@@ -26,6 +26,103 @@ body {
   text-align: end;
 }
 
+.object-fit-contain{
+    object-fit: contain;
+}
+
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+    text-align: start;
+}
+
+.shop-sidebar {
+  margin: 1.5rem 0;
+}
+
+.shop-sidebar-toggle {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background-color: #1e2024;
+  color: #fff;
+  font-weight: 600;
+  text-align: left;
+}
+
+.shop-sidebar-toggle:hover,
+.shop-sidebar-toggle:focus {
+  background-color: #31404b;
+  color: #fff;
+}
+
+.shop-sidebar-content {
+  overflow: hidden;
+  margin-top: 0.75rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.25rem;
+  background-color: #fff;
+  box-shadow: 0 0.25rem 0.75rem rgba(30, 32, 36, 0.06);
+}
+
+.shop-sidebar-heading {
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  background-color: #ffcc00;
+  color: #1e2024;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.shop-sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 0.8rem 1rem;
+  border-right: 0;
+  border-left: 0;
+  color: #31404b;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.shop-sidebar-link:hover,
+.shop-sidebar-link:focus {
+  background-color: #fff8d8;
+  color: #1e2024;
+  text-decoration: none;
+}
+
+.shop-sidebar-icon {
+  width: 1.25rem;
+  margin-right: 0.65rem;
+  color: #a47f00;
+  text-align: center;
+}
+
+.shop-sidebar-arrow {
+  margin-left: auto;
+  color: #aeb4bb;
+  font-size: 0.7rem;
+}
+
+.shop-sidebar-category {
+  padding-left: 1.25rem;
+  color: #69737d;
+}
+
+@media (min-width: 992px) {
+  .shop-sidebar {
+    position: sticky;
+    top: 1rem;
+    margin-top: 2rem;
+  }
+
+  .shop-sidebar-content {
+    display: block !important;
+    margin-top: 0;
+  }
 }

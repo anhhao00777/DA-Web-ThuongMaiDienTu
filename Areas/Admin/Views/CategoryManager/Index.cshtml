@@ -1,0 +1,92 @@
+@model IEnumerable<EcoWebApp.Models.Category>
+
+@{
+    ViewData["Title"] = "Category manager";
+}
+
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4">
+        <div>
+            <h1 class="h3 font-weight-bold mb-1">Category manager</h1>
+            <p class="text-muted mb-3 mb-sm-0">Create and manage your product categories.</p>
+        </div>
+        <a asp-area="Admin" asp-action="Create" class="btn btn-primary">
+            <span aria-hidden="true">+</span> Add category
+        </a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h2 class="h5 mb-2">No categories yet</h2>
+                <p class="text-muted mb-3">Add a category to start organizing your products.</p>
+                <a asp-area="Admin" asp-action="Create" class="btn btn-primary">Add your first category</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h2 class="h6 font-weight-bold mb-0">Categories</h2>
+                <span class="badge badge-light">@Model.Count() total</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Created</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var category in Model)
+                        {
+                            <tr>
+                                <td class="font-weight-bold align-middle">@category.Name</td>
+                                <td class="text-muted align-middle">
+                                    @(string.IsNullOrWhiteSpace(category.Description) ? "—" : category.Description)
+                                </td>
+                                <td class="text-muted align-middle">
+                                    @category.CreatedAt.ToString("MMM d, yyyy")
+                                </td>
+                                <td class="align-middle">
+                                    @if (category.IsDeleted)
+                                    {
+                                        <span class="badge badge-secondary">Deleted</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-success">Active</span>
+                                    }
+                                </td>
+                                <td class="text-right align-middle text-nowrap">
+                                    <a asp-area="Admin" asp-controller="CategoryManager" asp-action="Details" asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-secondary" aria-label="View @category.Name">
+                                        View
+                                    </a>
+                                    <a asp-area="Admin" asp-controller="CategoryManager" asp-action="Edit" asp-route-id="@category.Id"
+                                       class="btn btn-sm btn-outline-primary" aria-label="Edit @category.Name">
+                                        Edit
+                                    </a>
+                                    <form method="POST">
+                                        @if (category.IsDeleted) {
+                                                <button class="btn btn-sm btn-outline-primary" type="submit" asp-controller="CategoryManager" asp-action="Delete" asp-route-Id="@category.Id">Restore</button>
+                                            } else {
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" asp-controller="CategoryManager" asp-action="Delete" asp-route-Id="@category.Id">Delete</button>
+                                                
+                                            }
+                                        </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,106 @@
+@model EcoWebApp.Models.ProductSearchViewModel
+
+@{
+    ViewData["Title"] = "Index";
+}
+          
+<div class="container-fluid px-0">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center mb-4">
+        <div>
+            <h1 class="h3 font-weight-bold mb-1">Product manager</h1>
+            <p class="text-muted mb-3 mb-sm-0">Create and manage your product.</p>
+        </div>
+        <a asp-area="Admin" asp-action="Create" class="btn btn-primary">
+            <span aria-hidden="true">+</span> Add Product
+        </a>
+    </div>
+    <partial name="Partials/SearchControl" model="@Model" />
+    <partial name="Partials/PageControl" model="@Model" />
+
+    @if (Model.Results == null || !Model.Results.Any()) {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h2 class="h5 mb-2">No categories yet</h2>
+                <p class="text-muted mb-3">Add a category to start organizing your products.</p>
+                <a asp-area="Admin" asp-action="Create" class="btn btn-primary">Add your first category</a>
+            </div>
+        </div>
+    } else {
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+                <h2 class="h6 font-weight-bold mb-0">Categories</h2>
+                <span class="badge badge-light">@Model.Results.Count() total</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col">Name</th>
+                            <th scope="col">Author</th>
+                            <th scope="col">Publisher</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Price</th>
+                            <th scope="col">Stock</th>
+                            <th scope="col">Image</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">CreatedAt</th>
+                            <th scope="col" class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var product in Model.Results) {
+                            <tr>
+                                <td class="font-weight-bold align-middle">@product.Category?.Name</td>
+                                <td class="font-weight-bold align-middle">@product.Name</td>
+                                <td class="font-weight-bold align-middle">@product.Author</td>
+                                <td class="font-weight-bold align-middle">@product.Publisher</td>
+                                <td class="font-weight-bold align-middle">@product.Description</td>
+                                <!-- <td class="font-weight-bold align-middle">@product.Price.ToString()</td> -->
+                                <td class="font-weight-bold align-middle text-nowrap">@product.Price.ToString("#,##0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) VNĐ</td>
+                                <td class="font-weight-bold align-middle">@product.Stock</td>
+                                <td class="font-weight-bold align-middle">
+                                    <img src="@product.ImageUrl"
+                                         alt="The Great Gatsby book cover"
+                                         class="mr-3 rounded"
+                                         style="width: 54px; height: 72px; object-fit: cover;">
+                                </td>
+                                <td class="align-middle">
+                                    @if (product.IsActive && !product.IsDeleted) {
+                                        <span class="badge badge-success">Active</span>
+                                    } else if(!product.IsActive && product.IsDeleted) {
+                                        <span class="badge badge-secondary">Hidden</span>
+                                    } else {
+                                        <span class="badge badge-secondary">Hidden</span>
+                                    }
+                                </td>
+                                <td class="text-muted align-middle">
+                                    @product.CreatedAt.ToString("MMM d, yyyy")
+                                </td>
+                                <td class="text-right align-middle text-nowrap">
+                                    <a asp-area="Admin" asp-controller="ProductManager" asp-action="Details" asp-route-id="@product.Id"
+                                       class="btn btn-sm btn-outline-secondary" aria-label="View @product.Name">
+                                        View
+                                    </a>
+                                    <a asp-area="Admin" asp-controller="ProductManager" asp-action="Edit" asp-route-id="@product.Id"
+                                       class="btn btn-sm btn-outline-primary" aria-label="Edit @product.Name">
+                                        Edit
+                                    </a>
+                                    <form method="POST">
+                                        @if (product.IsDeleted) {
+                                                <button class="btn btn-sm btn-outline-primary" type="submit" asp-controller="ProductManager" asp-action="Delete" asp-route-Id="@product.Id">Restore</button>
+                                            } else {
+                                                <button class="btn btn-sm btn-outline-danger" type="submit" asp-controller="ProductManager" asp-action="Delete" asp-route-Id="@product.Id">Delete</button>
+                                                
+                                            }
+                                        </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    <partial name="Partials/PageControl" model="@Model" />
+</div>

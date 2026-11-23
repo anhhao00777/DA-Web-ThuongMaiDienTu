@@ -1,0 +1,48 @@
+﻿@model IEnumerable<EcoWebApp.Models.Category>
+
+<div class="shop-sidebar">
+    <button class="btn btn-dark shop-sidebar-toggle d-lg-none"
+            type="button"
+            data-toggle="collapse"
+            data-target="#shopSidebarContent"
+            aria-controls="shopSidebarContent"
+            aria-expanded="false">
+        <i class="fa fa-bars mr-2" aria-hidden="true"></i>
+        Browse shop
+        <i class="fa fa-chevron-down ml-auto" aria-hidden="true"></i>
+    </button>
+
+    <nav id="shopSidebarContent" class="collapse shop-sidebar-content" aria-label="Shop navigation">
+        <div class="shop-sidebar-heading">
+            <i class="fa fa-store mr-2" aria-hidden="true"></i>
+            <span>Shop by category</span>
+        </div>
+
+        <div class="list-group list-group-flush">
+            <a asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action shop-sidebar-link">
+                <i class="fa fa-home shop-sidebar-icon" aria-hidden="true"></i>
+                <span>Trang Chủ</span>
+                <i class="fa fa-chevron-right shop-sidebar-arrow" aria-hidden="true"></i>
+            </a>
+            <a asp-controller="Home" asp-action="Search" class="list-group-item list-group-item-action shop-sidebar-link">
+                <i class="fa fa-search shop-sidebar-icon" aria-hidden="true"></i>
+                <span>Tìm Kiếm</span>
+                <i class="fa fa-chevron-right shop-sidebar-arrow" aria-hidden="true"></i>
+            </a>
+            <a asp-controller="Category" asp-action="Index" asp-route-id="" class="list-group-item list-group-item-action shop-sidebar-link">
+                <i class="fa fa-layer-group shop-sidebar-icon" aria-hidden="true"></i>
+                <span>Danh Mục</span>
+                <i class="fa fa-chevron-right shop-sidebar-arrow" aria-hidden="true"></i>
+            </a>
+
+            @foreach (var category in Model)
+            {
+                <a asp-controller="Category" asp-action="Index" asp-route-id="@category.Id" class="list-group-item list-group-item-action shop-sidebar-link shop-sidebar-category">
+                    <i class="fa fa-angle-right shop-sidebar-icon" aria-hidden="true"></i>
+                    <span>@category.Name</span>
+                    <i class="fa fa-chevron-right shop-sidebar-arrow" aria-hidden="true"></i>
+                </a>
+            }
+        </div>
+    </nav>
+</div>

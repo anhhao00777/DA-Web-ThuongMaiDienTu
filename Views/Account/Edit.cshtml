@@ -1,4 +1,4 @@
-@model EcoWebApp.Models.UserInput
+@model EcoWebApp.Models.ProfileViewModel
 
 @{
     ViewData["Title"] = "My profile";
@@ -12,7 +12,6 @@
         </div>
         <div>
             <h1 class="h3 mb-1">My profile</h1>
-            <p class="text-muted mb-0">Manage your personal information.</p>
         </div>
     </div>
 
@@ -31,7 +30,7 @@
             <h2 class="h5 mb-0">Personal information</h2>
         </div>
         <div class="card-body p-4">
-            <form asp-controller="Home" asp-action="Profile" method="post">
+            <form asp-controller="Account" asp-action="Edit" method="post">
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
                 <div class="form-group">
@@ -41,8 +40,15 @@
                 </div>
 
                 <div class="form-group">
+                    <label asp-for="UserName" class="font-weight-bold"></label>
+                    <input asp-for="UserName" class="form-control" placeholder="Enter your user name" autocomplete="username" />
+                    <span asp-validation-for="UserName" class="text-danger small"></span>
+                </div>
+
+                <div class="form-group">
                     <label asp-for="Phone" class="font-weight-bold"></label>
-                    <input asp-for="Phone" class="form-control" placeholder="Enter your phone number" autocomplete="tel" />
+                    <input asp-for="Phone" class="form-control" type="tel" autocomplete="tel" 
+                        placeholder="Enter your phone number" />
                     <span asp-validation-for="Phone" class="text-danger small"></span>
                 </div>
 
@@ -53,10 +59,15 @@
                     <span asp-validation-for="Address" class="text-danger small"></span>
                 </div>
 
+
                 <div class="border-top pt-3 mt-4">
-                    <button type="submit" class="btn btn-primary px-4">
+                    <button type="submit" class="btn btn-primary" style="margin-right: 16px;">
                         <i class="fa fa-save mr-2" aria-hidden="true"></i>Save changes
                     </button>
+                    <a asp-action="Index"
+                       class="btn btn-light">
+                        Cancel
+                    </a>
                 </div>
             </form>
         </div>

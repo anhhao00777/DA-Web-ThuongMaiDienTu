@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using EcoWebApp.Models;
 namespace EcoWebApp.ViewComponents {
-    public class RightbarViewComponent : ViewComponent {
-        public IViewComponentResult Invoke() {
+    public class UrlpathViewComponent : ViewComponent {
+        
+        public IViewComponentResult Invoke(HttpContent context) {
+
             return View();
         }
     }

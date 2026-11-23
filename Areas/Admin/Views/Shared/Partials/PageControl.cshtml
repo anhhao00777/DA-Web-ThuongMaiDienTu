@@ -1,0 +1,98 @@
+@model EcoWebApp.Models.ProductSearchViewModel
+
+@if (Model.TotalPages > 1)
+{
+    var currentPage = Model.SearchInput.PageIndex;
+    var startPage = Math.Max(1, currentPage - 2);
+    var endPage = Math.Min(Model.TotalPages, currentPage + 2);
+
+<nav aria-label="Product search pages">
+    <ul class="pagination justify-content-center">
+        <li class="page-item @(Model.SearchInput.PageIndex <= 1 ? "disabled" : "")">
+            <a class="page-link"
+               asp-area="Admin" asp-action="Index"
+               asp-route-keyword="@Model.SearchInput.Keyword"
+               asp-route-category="@Model.SearchInput.Category"
+               asp-route-minPrice="@Model.SearchInput.MinPrice"
+               asp-route-maxPrice="@Model.SearchInput.MaxPrice"
+               asp-route-sortBy="@Model.SearchInput.SortBy"
+               asp-route-pageSize="@Model.SearchInput.PageSize"
+               asp-route-pageIndex="@(Model.SearchInput.PageIndex - 1)"
+               aria-label="Previous page">Previous</a>
+        </li>
+
+        @if (startPage > 1)
+        {
+            <li class="page-item">
+                <a class="page-link"
+                   asp-area="Admin" asp-action="Index"
+                   asp-route-keyword="@Model.SearchInput.Keyword"
+                   asp-route-category="@Model.SearchInput.Category"
+                   asp-route-minPrice="@Model.SearchInput.MinPrice"
+                   asp-route-maxPrice="@Model.SearchInput.MaxPrice"
+                   asp-route-sortBy="@Model.SearchInput.SortBy"
+                   asp-route-pageSize="@Model.SearchInput.PageSize"
+                   asp-route-pageIndex="1">1</a>
+            </li>
+        }
+
+        @if (startPage > 2)
+        {
+            <li class="page-item disabled" aria-hidden="true">
+                <span class="page-link">...</span>
+            </li>
+        }
+
+        @for (var page = startPage; page <= endPage; page++)
+        {
+            var pageNumber = page;
+            <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                <a class="page-link"
+                   asp-area="Admin" asp-action="Index"
+                   asp-route-keyword="@Model.SearchInput.Keyword"
+                   asp-route-category="@Model.SearchInput.Category"
+                   asp-route-minPrice="@Model.SearchInput.MinPrice"
+                   asp-route-maxPrice="@Model.SearchInput.MaxPrice"
+                   asp-route-sortBy="@Model.SearchInput.SortBy"
+                   asp-route-pageSize="@Model.SearchInput.PageSize"
+                   asp-route-pageIndex="@pageNumber">@pageNumber</a>
+            </li>
+        }
+
+        @if (endPage < Model.TotalPages - 1)
+        {
+            <li class="page-item disabled" aria-hidden="true">
+                <span class="page-link">...</span>
+            </li>
+        }
+
+        @if (endPage < Model.TotalPages)
+        {
+            <li class="page-item">
+                <a class="page-link"
+                   asp-area="Admin" asp-action="Index"
+                   asp-route-keyword="@Model.SearchInput.Keyword"
+                   asp-route-category="@Model.SearchInput.Category"
+                   asp-route-minPrice="@Model.SearchInput.MinPrice"
+                   asp-route-maxPrice="@Model.SearchInput.MaxPrice"
+                   asp-route-sortBy="@Model.SearchInput.SortBy"
+                   asp-route-pageSize="@Model.SearchInput.PageSize"
+                   asp-route-pageIndex="@Model.TotalPages">@Model.TotalPages</a>
+            </li>
+        }
+
+        <li class="page-item @(Model.SearchInput.PageIndex >= Model.TotalPages ? "disabled" : "")">
+            <a class="page-link"
+               asp-area="Admin" asp-action="Index"
+               asp-route-keyword="@Model.SearchInput.Keyword"
+               asp-route-category="@Model.SearchInput.Category"
+               asp-route-minPrice="@Model.SearchInput.MinPrice"
+               asp-route-maxPrice="@Model.SearchInput.MaxPrice"
+               asp-route-sortBy="@Model.SearchInput.SortBy"
+               asp-route-pageSize="@Model.SearchInput.PageSize"
+               asp-route-pageIndex="@(Model.SearchInput.PageIndex + 1)"
+               aria-label="Next page">Next</a>
+        </li>
+    </ul>
+</nav>
+}

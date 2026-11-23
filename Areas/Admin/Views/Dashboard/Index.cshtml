@@ -1,8 +1,47 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
-@{
+﻿@{
+	ViewData["Title"] = "Admin Dashboard";
 }
+<div class="d-flex justify-content-between align-items-center mb-4">
+	<div>
+		<h1 class="h3 mb-1">Dashboard</h1>
+		<p class="text-muted mb-0">Overview of your store</p>
+	</div>
+	<button type="button" class="btn btn-primary">Create report</button>
+</div>
+<div class="row">
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Total users</h2><p class="h3 mb-0">@ViewBag.TotalUsers</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Orders</h2><p class="h3 mb-0">@ViewBag.TotalOrders</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Products</h2><p class="h3 mb-0">@ViewBag.TotalProducts</p>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-6 col-xl-3 mb-4">
+		<div class="card shadow-sm h-100">
+			<div class="card-body">
+				<h2 class="h6 text-muted">Revenue</h2><p class="h3 mb-0">@ViewBag.TotalMoney.ToString("N0") VNĐ</p>
+			</div>
+		</div>
+	</div>
+</div>
 
-<h1>Admin Dashboard</h1>
-<h2>Welcome, Admin!</h2>
+<section class="card shadow-sm">
+	<div class="card-header bg-white"><h2 class="h5 mb-0">Recent activity</h2></div>
+	<div class="card-body">
+		<p class="text-muted mb-0">Recent orders, user updates, and store activity will appear here.</p>
+	</div>
+</section>
