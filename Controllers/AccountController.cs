@@ -40,7 +40,7 @@ namespace EcoWebApp.Controllers
                 FullName = user.FullName,
                 UserName = user.UserName ?? "",
                 Email = user.Email ?? "",
-                PhoneNumber = user.PhoneNumber ?? "Chưa cập nhật",
+                Phone = user.Phone ?? "Chưa cập nhật",
                 Address = user.Address ?? "Chưa cập nhật",
                 CreatedAt = user.CreatedAt
             };
@@ -63,8 +63,8 @@ namespace EcoWebApp.Controllers
                 FullName = user.FullName,
                 UserName = user.UserName ?? "",
                 Email = user.Email ?? "",
-                PhoneNumber = user.PhoneNumber ,
-                Address = user.Address,
+                Phone = user.Phone ?? "Chưa cập nhật",
+                Address = user.Address ?? "Chưa cập nhật",
                 CreatedAt = user.CreatedAt
             };
 
@@ -88,7 +88,7 @@ namespace EcoWebApp.Controllers
 
             user.FullName = profile.FullName;
             user.UserName = profile.UserName;
-            user.PhoneNumber = profile.PhoneNumber;
+            user.Phone = profile.Phone;
             user.Address = profile.Address;
 
             var result = await _userManager.UpdateAsync(user);
