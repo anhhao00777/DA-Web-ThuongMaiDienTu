@@ -1,0 +1,13 @@
+﻿<nav aria-label="breadcrumb">
+    <ol class="breadcrumb bg-white px-0 mb-3">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        @if (Model.Product.Category != null) {
+            <li class="breadcrumb-item">
+                <a asp-controller="Category" asp-action="Index" asp-route-id="@Model.Product.CategoryId">@Model.Product.Category.Name</a>
+            </li>
+        }
+        <li class="breadcrumb-item active" aria-current="page">@Model.Product.Name</li>
+    </ol>
+</nav>

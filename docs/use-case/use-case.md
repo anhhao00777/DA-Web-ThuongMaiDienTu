@@ -1,12 +1,12 @@
 # Đăc tả Use Case
-(*) a,b,...: luồng phụ của dòng (bước).
-vd: 
-- 2a. : luồng phụ a của dòng (bước) số 2.
 
-(*) E: luồng ngoại lệ.
-vd:
-- 4-E: luồng ngoại lệ của dòng (bước) 4.
-- 3-E: luồng ngoại lệ của dòng (bước) 3.
+(*) a,b,...: luồng phụ của dòng (bước). vd:
+2a. : luồng phụ a của dòng (bước) số 2.
+
+(*) E: luồng ngoại lệ. vd:
+4-E: luồng ngoại lệ của dòng (bước) 4.
+3-E: luồng ngoại lệ của dòng (bước) 3.
+
 ## I. Đăng Nhập:
 | Use Case ID | TM_04a|
 | --- | --- |
@@ -16,8 +16,6 @@ vd:
 | Luồng chính  | 1. Người dùng vào trang đăng nhập. <br>2. Hệ thống hiển thị giao diện  và form đăng nhập. <br>3. Người dùng nhập tài khoản, mật khẩu và nhấn nút 'Đăng nhập'. <br>4. Hệ thống kiểm tra tài khoản. <br>5. Hệ thống chuyển trang theo vai trò của người dùng.|
 | Luồng phụ  | 2a. Người dùng có tài khoản nhưng bị khóa, chọn đăng ký tạo tào khoản mói, sau đó quay lại trang đăng nhập.  |
 | Luồng <br>ngoại lệ  | 4-E. Hệ thống hiển thị thông báo lỗi do tài khoản/mật khẩu không hợp lệ hoặc tài khoản bị khóa, hê thống yêu cầu nhập lại. |
-
-
 
 ## II. Đặt Hàng:
 | Use Case ID | TM_06|
@@ -37,5 +35,4 @@ vd:
 | Điều kiện <br>tiên quyết  | Người dùng đã đăng nhập thành công và có vai trò 'admin'. <br>Sản phẩm thuộc về danh mục đã tồn tại trong cơ sở dữ liệu. |
 | Luồng chính  | 1.Người dùng vào trang quản trị. <br>2.Hiển thị giao diện trang quản trị, chọn vào chức năng quản lý sản phẩm. <br>3.Hiển thị danh sách sản phẩm, thanh tìm kiếm, bộ lọc theo danh mục và các nút tương tác thêm, sửa, xóa (xóa mềm). <br> 4.Người dùng chọn các chức năng tương tác. <br> - Thêm: Nhấn nút 'Thêm'/'Add'/'Create'/'New', hệ thống hiển thị form nhập, người dùng nhập thông tin theo from yêu cầu, nhấn nút 'submit'/'lưu'/'save' để tạo sản phẩm mới. <br> - Sửa: Nhấn nút 'Edit'/'Fix' trong dòng ghi hiển thị sản phẩm để sửa thông tin của sản phẩm, hệ thống hiển thị from chứa thông tin sản phẩm, người dùng chỉnh sửa thông tin theo mong muốn, nhấn nút 'Cập nhật'/'Update' gửi yêu cầu. <br> - Xóa: xóa mềm, chọn nút 'Delete'/'Xóa' để ẩn sản phẩm đã ngừng kinh doanh, hiển thị hộp thoại xác nhận, chọn nút xác nhận để gửi yêu cầu.  <br>5.Hệ thống kiểm tra hợp lệ của dữ liệu. <br>6. Hệ thống lưu những thay đổi vào cơ sở dử liệu, hiển thị thông báo tương tác thành công và cập nhật lại danh sách sản phẩm.     |
 | Luồng phụ  |3a.Người dùng nhập từ khóa tìm kiếm hoặc lọc sản phẩm theo danh mục, hệ thống hiển thị danh sách sản phẩm theo yêu cầu. <br>4b. Người dùng chọn nút hủy bỏ thao tác đang chọn, hệ thống đóng from hoặc hộp thoại thông báo, quay lại danh sách sản phẩm và không thay đổi dữ liệu.  |
-| Luồng <br>ngoại lệ  |4-E. Dữ liệu nhập không hợp lệ hoặc trùng lặp, hệ thống hiện thị thông báo lỗi, yêu cầu người dùng sửa thông tin sai. <br>|
-
+| Luồng <br>ngoại lệ  |4-E. Dữ liệu nhập không hợp lệ hoặc trùng lặp, hệ thống hiện thị thông báo lỗi, yêu cầu người dùng sửa thông tin sai.|

@@ -1,0 +1,15 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject SignInManager<User> SignInManager
+@inject UserManager<User> UserManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+}
+<header class="navbar navbar-dark bg-dark shadow-sm">
+    <a class="navbar-brand font-weight-bold" href="#">EcoWeb Admin</a>
+    <div class="d-flex align-items-center">
+        <span class="text-light mr-3">@user?.FullName</span>
+        <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+            <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+        </form>
+    </div>
+</header>

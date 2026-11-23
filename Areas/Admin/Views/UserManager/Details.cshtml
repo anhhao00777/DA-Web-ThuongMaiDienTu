@@ -1,0 +1,150 @@
+﻿@model EcoWebApp.Areas.Admin.Models.UserViewModel
+
+@{
+    ViewData["Title"] = "User Details";
+}
+
+<div class="container-fluid px-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 font-weight-bold mb-1">User Details</h1>
+            <p class="text-muted mb-0">
+                View user information.
+            </p>
+        </div>       
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 font-weight-bold">
+                User Information: @Model.UserName
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Id
+                </div>
+                <div class="col-md-9 font-weight-bold">
+                    @Model.Id
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Username
+                </div>
+                <div class="col-md-9 font-weight-bold">
+                    @Model.UserName
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Full Name
+                </div>
+                <div class="col-md-9">
+                    @Model.FullName
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Email
+                </div>
+                <div class="col-md-9">
+                    @Model.Email
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Phone Number
+                </div>
+                <div class="col-md-9">
+                    @(string.IsNullOrEmpty(Model.Phone)
+                        ? "N/A"
+                        : Model.Phone)
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Address
+                </div>
+                <div class="col-md-9">
+                    @(string.IsNullOrEmpty(Model.Address)
+                        ? "N/A"
+                        : Model.Address)
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Role
+                </div>
+                <div class="col-md-9">
+                    <span class="badge badge-primary">
+                        @Model.Role
+                    </span>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-3 text-muted">
+                    Created Date
+                </div>
+                <div class="col-md-9">
+                    @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-3 text-muted">
+                    Status
+                </div>
+                <div class="col-md-9">
+
+                    @if (@Model.IsDeleted)
+                    {
+                        <span class="badge badge-danger">
+                            Deleted
+                        </span>
+                    }
+                    else if (@Model.IsActive)
+                    {
+                        <span class="badge badge-success">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-warning">
+                            Locked
+                        </span>
+                    }
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="card-footer bg-white">
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to List
+            </a>
+            <a asp-action="Edit"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Edit
+            </a>
+        </div>
+
+    </div>
+
+</div>

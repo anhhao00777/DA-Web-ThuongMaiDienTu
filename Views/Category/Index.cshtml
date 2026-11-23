@@ -3,19 +3,26 @@
 *@
 @{
 }
-@model IEnumerable<EcoWebApp.Models.Product>
+@model EcoWebApp.Models.DTOs.CategoriesViewModel
 
-
+<partial name="Partials/PagedRoute" model="@Model.PageControl" />
 
 <div class="row">
     <div class="col-12">
-        <div class="section-title">
-            <h4 class="m-0 text-uppercase font-weight-bold">Thể Loại @ViewBag.CategoryName</h4>
-        </div>
+        <nav aria-label="breadcrumb">
+        <ol class="breadcrumb bg-white px-0 mb-3 pl-3">
+            <li class="breadcrumb-item">
+                <a asp-controller="Home" asp-action="Index">Home</a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.CategoryName</li>
+        </ol>
+    </nav>
     </div>
-    @foreach (var product in Model) {
+    @foreach (var product in Model.Products) {
         <partial name="Partials/ProductItem" model="product" />
     }
 
 
 </div>
+
+<partial name="Partials/PagedRoute" model="@Model.PageControl" />
