@@ -112,7 +112,7 @@
                 });
 
                 if (totalDisplay) {
-                    totalDisplay.textContent = "$" + total.toFixed(2);
+                    totalDisplay.textContent = Math.round(total).toLocaleString("vi-VN") + " VND";
                 }
                 if (totalItemsDisplay) {
                     totalItemsDisplay.textContent = totalQty;
