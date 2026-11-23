@@ -12,7 +12,7 @@ namespace EcoWebApp.Models
 
         [Display(Name = "Số điện thoại")]
         [StringLength(10, MinimumLength = 10, ErrorMessage = "Số điện thoại phải có đúng 10 chữ số.")]
-        public string? PhoneNumber { get; set; }
+        public string? Phone { get; set; }
 
         public string? Address { get; set; }
 
