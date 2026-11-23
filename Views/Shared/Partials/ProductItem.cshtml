@@ -38,7 +38,7 @@
 
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
-                <p class="small text-muted mb-3">@Model.Description</p>
+                <p class="small text-muted mb-3">@(Model.Description.Length > 100 ? (Model.Description.Substring(0, 100) + " ...") : Model.Description) </p>
             }
 
             <div class="mt-auto">
