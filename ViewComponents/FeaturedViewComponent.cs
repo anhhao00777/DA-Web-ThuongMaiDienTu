@@ -10,7 +10,7 @@ namespace EcoWebApp.ViewComponents {
         }
 
         public async Task<IViewComponentResult> InvokeAsync() {
-            var product = await _context.Products.Include(p => p.OrderItems).OrderBy(p => p.OrderItems.Count()).Take(10).ToListAsync();
+            var product = await _context.Products.Include(p => p.OrderItems).ThenInclude(o=>o.Order).OrderByDescending(p => p.OrderItems.Count()).Take(10).ToListAsync();
             return View(product);
         }
     }
