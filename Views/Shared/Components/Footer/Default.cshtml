@@ -21,9 +21,9 @@
             <div class="col-lg-3 col-md-6 mb-5">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Danh Mục</h5>
                 <div class="m-n1">
-                <a asp-controller="Category" asp-action="Index" class="btn btn-sm btn-secondary m-1">Tất Cả</a>
+                    <a asp-controller="Category" asp-action="Index" asp-route-id="" class="btn btn-sm btn-secondary m-1">Tất Cả</a>
                 @foreach(var category in Model.Categories) {
-                    <a asp-controller="Category" asp-action="Index" class="btn btn-sm btn-secondary m-1">@category.Name</a>
+                    <a asp-controller="Category" asp-action="Index" asp-route-id="@category.Id" class="btn btn-sm btn-secondary m-1">@category.Name</a>
                 }
                    
                 </div>
