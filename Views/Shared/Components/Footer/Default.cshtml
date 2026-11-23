@@ -34,10 +34,11 @@
                 @for(byte i = 0; i < 7; i++) {
                     if (i >= Model.Categories.Count()) break;
                     if (Model.Categories == null) break;
-                    var p = Model.Categories.ElementAt(i).Products?.First();
-                    if (p == null) continue;
+                    var p = Model.Categories.ElementAt(i).Products;
+                    if (p == null) break;
+                    var pr = p.First();
                     <div class="col-4 mb-3">
-                        <a asp-controller="Product" asp-action="Index" asp-route-id="@p.Id" title="@p.Name"><img class="w-100" src="@p.ImageUrl" alt=""></a>
+                        <a asp-controller="Product" asp-action="Index" asp-route-id="@pr.Id" title="@pr.Name"><img class="w-100" src="@pr.ImageUrl" alt=""></a>
                     </div>
                 }
                 </div>
