@@ -1,4 +1,4 @@
-@model IEnumerable<EcoWebApp.Models.CartItem>
+﻿@model IEnumerable<EcoWebApp.Models.CartItem>
 
 @{
     ViewData["Title"] = "Shopping Cart";
@@ -33,27 +33,36 @@
 
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body p-0">
-            @if (Model != null && Model.Any()) {
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0">
-                        <thead class="thead-light">
-                            <tr>
-                                <th scope="col" class="align-middle text-center" style="width: 48px;">
-                                    <input type="checkbox" id="selectAllCartItems" checked aria-label="Select all items">
-                                </th>
-                                <th scope="col" class="align-middle">Product</th>
-                                <th scope="col" class="align-middle text-center" style="min-width: 140px;">Quantity</th>
-                                <th scope="col" class="align-middle text-right" style="min-width: 130px;">Price</th>
-                                <th scope="col" class="align-middle text-center" style="width: 110px;">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody id="cartItems">
-                            @foreach (var item in Model) {
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th scope="col" class="align-middle text-center" style="width: 48px;">
+                                <input type="checkbox" id="selectAllCartItems" @(Model != null && Model.Any() ? "checked" : "disabled") aria-label="Select all items">
+                            </th>
+                            <th scope="col" class="align-middle">Product</th>
+                            <th scope="col" class="align-middle text-center" style="min-width: 140px;">Quantity</th>
+                            <th scope="col" class="align-middle text-right" style="min-width: 130px;">Price</th>
+                            <th scope="col" class="align-middle text-center" style="width: 110px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cartItems">
+                        @if (Model != null && Model.Any()) {
+                            foreach (var item in Model) {
                                 <partial name="Partials/CartItem" model="item" />
                             }
-                        </tbody>
-                    </table>
-                </div>
+                        } else {
+                            <tr>
+                                <td colspan="5" id="emptyCartMessage" class="text-center text-muted py-5">
+                                    Your shopping cart is empty.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model != null && Model.Any()) {
                 <div class="d-flex flex-wrap justify-content-between align-items-center p-3 border-top bg-light">
                     <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">
                         &larr; Tiếp tục mua sắm
@@ -61,7 +70,7 @@
                     <div class="d-flex align-items-center">
                         <span class="mr-3 font-weight-bold">
                             Total (<span id="cartTotalItems">@Model.Sum(x => x.Quantity)</span> items):
-                            <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">$@totalAmount.ToString("F2")</span>
+                            <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">@totalAmount.ToString("C0")</span>
                         </span>
                         <form id="cartCheckoutForm" asp-controller="Order" asp-action="Checkout" method="get" class="d-inline">
                             <button type="submit" id="btnCheckout" class="btn btn-success btn-sm">
@@ -70,10 +79,6 @@
                         </form>
                     </div>
                 </div>
-            } else {
-                <div id="emptyCartMessage" class="text-center text-muted py-5">
-                    Your shopping cart is empty.
-                </div>
             }
         </div>
     </div>
@@ -81,6 +86,32 @@
 
 @section Scripts {
     <script>
+        function validateQtyForm(form) {
+            var input = form.querySelector(".cart-qty-input");
+            if (!input) return true;
+
+            var val = parseInt(input.value, 10);
+            var min = parseInt(input.min, 10) || 1;
+            var max = parseInt(input.max, 10) || 1;
+            var oldVal = parseInt(input.getAttribute("data-old-value"), 10) || 1;
+
+            // Chặn nhập 0, số âm hoặc bỏ trống
+            if (isNaN(val) || val < min) {
+                alert("Số lượng sản phẩm tối thiểu phải là " + min + ".");
+                input.value = oldVal;
+                return false;
+            }
+
+            // Chặn vượt quá tồn kho
+            if (val > max) {
+                alert("Số lượng vượt quá tồn kho hiện có (" + max + " sản phẩm).");
+                input.value = max;
+                if (max === oldVal) return false;
+            }
+
+            return true;
+        }
+
         (function () {
             var selectAll = document.getElementById("selectAllCartItems");
             var cartItems = document.getElementById("cartItems");
@@ -90,6 +121,10 @@
             var btnCheckout = document.getElementById("btnCheckout");
 
             if (!cartItems) return;
+
+            function formatVND(amount) {
+                return Math.round(amount).toLocaleString("vi-VN") + " VNĐ";
+            }
 
             function recalculateTotal() {
                 var total = 0;
@@ -111,7 +146,7 @@
                 });
 
                 if (totalDisplay) {
-                    totalDisplay.textContent = "$" + total.toFixed(2);
+                    totalDisplay.textContent = formatVND(total);
                 }
                 if (totalItemsDisplay) {
                     totalItemsDisplay.textContent = totalQty;
@@ -148,7 +183,6 @@
                         return false;
                     }
 
-                    // Đảm bảo các id đã chọn được gửi qua query param ngay cả khi trình duyệt không hỗ trợ thuộc tính form trên input
                     checkoutForm.querySelectorAll("input[name='selectedIds']").forEach(function (el) {
                         el.remove();
                     });

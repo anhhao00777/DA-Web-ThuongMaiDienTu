@@ -48,7 +48,7 @@
                                                     <div>
                                                         <div class="font-weight-bold text-dark">@item.Product?.Name</div>
                                                         <small class="text-muted d-block">Tác giả: @(item.Product?.Author ?? "Chưa rõ")</small>
-                                                        <small class="text-muted">Đơn giá: <span class="text-primary font-weight-bold">$@((item.Product?.Price ?? 0m).ToString("F2"))</span></small>
+                                                        <small class="text-muted">Đơn giá: <span class="text-primary font-weight-bold">@((item.Product?.Price ?? 0m).ToString("C0"))</span></small>
                                                     </div>
                                                 </div>
                                             </td>
@@ -61,7 +61,7 @@
                                                 <small class="text-muted">Còn lại: @(item.Product?.Stock ?? 0)</small>
                                             </td>
                                             <td class="align-middle text-right font-weight-bold text-dark co-subtotal" style="font-size: 1.05rem;">
-                                                $@itemSubtotal.ToString("F2")
+                                                @itemSubtotal.ToString("C0")
                                             </td>
                                         </tr>
                                     }
@@ -78,7 +78,7 @@
                             <tfoot class="bg-light">
                                 <tr>
                                     <td colspan="2" class="text-right text-muted py-2">Tạm tính tiền hàng:</td>
-                                    <td class="text-right font-weight-bold py-2" id="checkoutSubtotal">$@subtotal.ToString("F2")</td>
+                                    <td class="text-right font-weight-bold py-2" id="checkoutSubtotal">@subtotal.ToString("C0")</td>
                                 </tr>
                                
                                 <tr class="border-top">
@@ -86,7 +86,7 @@
                                         Tổng tiền thanh toán:
                                     </td>
                                     <td class="text-right font-weight-bold text-danger py-3" style="font-size: 1.35rem;" id="checkoutTotal">
-                                        $@subtotal.ToString("F2")
+                                        @subtotal.ToString("C0")
                                     </td>
                                 </tr>
                             </tfoot>
@@ -179,7 +179,7 @@
                                     @(itemCount == 0 ? "disabled" : "")>
                                 <i class="fa fa-check mr-2"></i>Xác nhận đặt hàng
                                 <span class="badge badge-light text-success ml-2 py-1 px-2 font-weight-bold"
-                                      id="submitTotal">$@subtotal.ToString("F2")</span>
+                                      id="submitTotal">@subtotal.ToString("C0")</span>
                             </button>
                         </div>
                     </form>
@@ -202,6 +202,10 @@
         var btnSubmit          = document.getElementById("btnSubmitOrder");
         var checkoutEmptyMsg   = document.getElementById("checkoutEmptyMsg");
 
+        function formatVND(amount) {
+            return Math.round(amount).toLocaleString("vi-VN") + " VNĐ";
+        }
+
         function getRows() {
             if (!checkoutBody) return [];
             return Array.from(checkoutBody.querySelectorAll(".checkout-row"));
@@ -223,7 +227,7 @@
             var subtotalEl = row.querySelector(".co-subtotal");
             if (subtotalEl) {
                 var itemTotal = getQty(row) * getPrice(row);
-                subtotalEl.textContent = "$" + itemTotal.toFixed(2);
+                subtotalEl.textContent = formatVND(itemTotal);
             }
         }
 
@@ -239,7 +243,7 @@
                 totalQuantity += qty;
             });
 
-            var formatted = "$" + total.toFixed(2);
+            var formatted = formatVND(total);
 
             if (checkoutSubtotalEl) checkoutSubtotalEl.textContent = formatted;
             if (checkoutTotalEl) checkoutTotalEl.textContent = formatted;

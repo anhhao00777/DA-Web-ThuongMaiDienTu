@@ -69,8 +69,8 @@
                                     @(item.Product?.Name ?? $"Sản phẩm #{item.ProductId}")
                                 </td>
                                 <td class="align-middle text-center">x @item.Quantity</td>
-                                <td class="align-middle text-right">$@item.Price.ToString("F2")</td>
-                                <td class="align-middle text-right font-weight-bold">$@((item.Price * item.Quantity).ToString("F2"))</td>
+                                <td class="align-middle text-right">@item.Price.ToString("C0")</td>
+                                <td class="align-middle text-right font-weight-bold">@((item.Price * item.Quantity).ToString("C0"))</td>
                             </tr>
                         }
                     }
@@ -79,7 +79,7 @@
                     <tr>
                         <td colspan="3" class="text-right font-weight-bold" style="font-size: 1.1rem;">Tổng thanh toán:</td>
                         <td class="text-right font-weight-bold text-danger" style="font-size: 1.25rem;">
-                            $@Model.TotalAmount.ToString("F2")
+                            @Model.TotalAmount.ToString("C0")
                         </td>
                     </tr>
                 </tfoot>
