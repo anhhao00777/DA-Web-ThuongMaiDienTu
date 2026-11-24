@@ -63,54 +63,31 @@
                                 <td class="text-muted align-middle">
                                     @(string.IsNullOrWhiteSpace(user.Email) ? "—" : user.Email)
                                 </td>
+
                                 <td class="font-weight-bold align-middle">@user.FullName</td>
                                 
                                 <td class="text-muted align-middle">
                                     @user.CreatedAt.ToString("MMM d, yyyy")
                                 </td>
                                 <td class="align-middle">
-                                    @if (user.IsDeleted)
-                                    {
-                                        <span class="badge badge-danger">
-                                            Deleted
-                                        </span>
-                                    }
-                                    else if (user.IsActive)
-                                    {
-                                        <span class="badge badge-success">
-                                            Active
-                                        </span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge badge-warning">
-                                            Locked
-                                        </span>
-                                    }
+                                    <span class="badge @(user.IsActive ? "badge-success" : "badge-warning")">
+                                        @( user.IsActive ? "Active" : "Locked")
+                                    </span>
                                 </td>
 
-                                <td class="text-muted align-middle">
-                                    @user.Role
-                                </td>
+                                <td class="text-muted align-middle"> @user.Role</td>
                                 <td class="text-right align-middle text-nowrap">
                                     <a asp-area="Admin" asp-controller="UserManager" asp-action="Details" asp-route-id="@user.Id"
                                        class="btn btn-sm btn-outline-secondary" aria-label="View @user.FullName">
                                         View
                                     </a>
-                                    <a asp-area="Admin" asp-controller="UserManager" asp-action="Edit" asp-route-id="@user.Id"
-                                       class="btn btn-sm btn-outline-primary" aria-label="Edit @user.FullName">
-                                        Edit
-                                    </a>
-                                    @if (!user.IsDeleted)
+
+                                    @if (user.Role != "Admin")
                                     {
-                                        <a asp-area="Admin" asp-controller="UserManager" asp-action="Delete" asp-route-id="@user.Id"
-                                           class="btn btn-sm btn-outline-danger" aria-label="Delete @user.FullName">
-                                            Delete
-                                        </a>
-                                    }else{
-                                        <a asp-area="Admin" asp-controller="UserManager" asp-action="Delete" asp-route-id="@user.Id"
-                                           class="btn btn-sm btn-outline-success" aria-label="Delete @user.FullName">
-                                            Restore
+                                        <a asp-area="Admin" asp-controller="UserManager" asp-action="Locked" asp-route-id="@user.Id"
+                                        class="btn btn-sm @( user.IsActive ? "btn-outline-warning" : "btn-success")"
+                                        aria-label="Locked @user.FullName">
+                                            @(user.IsActive ? "Locked" : "Unlocked")
                                         </a>
                                     }
                                 </td>
@@ -120,24 +97,17 @@
                 </table>
             </div>
         </div>
-    }
-
-   
+    }  
 </div>
+
 <nav>
     <ul class="pagination px-0">
 
         @for (int i = 1; i <= ViewBag.TotalPages; i++)
         {
             <li class="page-item @(i == ViewBag.Page ? "active" : "")">
-
-                <a class="page-link "
-                   asp-action="Index"
-                   asp-route-page="@i"
-                   asp-route-keyword="@ViewBag.Keyword">
-
+                <a class="page-link " asp-action="Index" asp-route-page="@i" asp-route-keyword="@ViewBag.Keyword">
                     @i
-
                 </a>
             </li>
         }
