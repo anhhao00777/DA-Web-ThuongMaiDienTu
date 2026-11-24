@@ -13,7 +13,7 @@
             else
             {
                 <div class="embed-responsive embed-responsive-4by3">
-                    <div class="embed-responsive-item d-flex align-items-center justify-content-center text-muted">
+                    <div class="embed-responsive-item d-flex align-items-center justify-content-center text-muted" src="/img/sample.jpg">
                         No image available
                     </div>
                 </div>
@@ -46,16 +46,12 @@
                     <span class="h5 text-primary font-weight-bold mb-0">@Model.Price VND</span>
                     @if (Model.Stock > 0)
                     {
-                        <small class="text-success">In stock</small>
-                    }
-                    else
-                    {
-                        <small class="text-danger">Out of stock</small>
+                        <small class="text-success">Còn Hàng</small>
                     }
                 </div>
                 <a class="btn btn-outline-primary btn-block rounded-0 mt-3"
                    asp-controller="Product" asp-action="Index" asp-route-id="@Model.Id">
-                    View product
+                    Chi Tiết
                 </a>
             </div>
         </div>

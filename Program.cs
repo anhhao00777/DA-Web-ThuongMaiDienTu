@@ -90,6 +90,8 @@ app.UseStaticFiles();
 //
 var cultureInfo = new CultureInfo("vi-VN");
 cultureInfo.NumberFormat.CurrencySymbol = "VNĐ";
+cultureInfo.NumberFormat.NumberGroupSeparator = " ";
+cultureInfo.NumberFormat.NumberDecimalDigits = 0;
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 app.UseRouting();
@@ -125,6 +127,8 @@ using (var scope = app.Services.CreateScope()) {
 
     await DataSeeder.SeedData(context, userManager, roleManager);
 
+
+    //await DataSeeder.SeedManyProduct(context);
 }
 
 app.Run();

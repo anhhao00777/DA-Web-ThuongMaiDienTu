@@ -55,7 +55,7 @@ public class ProductManagerController : Controller
         };
 
         input.PageIndex = Math.Max(1, input.PageIndex);
-        input.PageSize = Math.Clamp(input.PageSize, 1, 100);
+        input.PageSize = Math.Clamp(input.PageSize, 10, 50);
         var paginatedProducts = await PaginatedList<Product>.CreateAsync(
             orderedProducts.Include(p => p.Category).AsNoTracking(),
             input.PageIndex,
