@@ -70,7 +70,7 @@ namespace EcoWebApp.Controllers
         // POST: /Order/ProcessCheckout
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProcessCheckout(CheckoutViewModel vm, Dictionary<int, int>? quantities)
+        public async Task<IActionResult> ProcessCheckout(CheckoutViewModel vm, Dictionary<int, int>? quantities, Dictionary<int, decimal>? prices)
         {
             var shippingInfo = vm.ShippingInfo;
             var selectedIds  = vm.SelectedIds ?? new List<int>();
@@ -114,6 +114,15 @@ namespace EcoWebApp.Controllers
                     await ReloadCartItemsForVm(vm, selectedIds);
                     return View("Checkout", vm);
                 }
+                
+                //KTRA THAY ĐỔI GIÁ SẢN PHẨM TRONG
+              // 👉 SỬA LẠI THÀNH DẤU && (VÀ):
+if (prices != null && cartItems.Any(c => c.Product != null && prices.ContainsKey(c.Id) && prices[c.Id] != c.Product.Price))
+{
+    ModelState.AddModelError(string.Empty, "Giá của một số sản phẩm đã thay đổi. Vui lòng kiểm tra lại đơn hàng trước khi xác nhận đặt.");
+    await ReloadCartItemsForVm(vm, selectedIds);
+    return View("Checkout", vm);
+}
 
                 if (!cartItems.Any())
                 {

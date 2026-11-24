@@ -128,6 +128,7 @@
                                 @foreach (var item in Model.CartItems)
                                 {
                                     <input type="hidden" name="quantities[@item.Id]" value="@item.Quantity" />
+                                    <input type="hidden" name="prices[@item.Id]" value="@item.Product?.Price" />
                                 }
                             }
                         </div>
