@@ -116,7 +116,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages();
 
-
+app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage");
 ///
 /// Seed data
 using (var scope = app.Services.CreateScope()) {

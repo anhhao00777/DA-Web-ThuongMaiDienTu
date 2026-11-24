@@ -12,7 +12,7 @@ namespace EcoWebApp.Controllers {
         [Route("/Category/")]
         public async Task<IActionResult> List() {
 
-            var categories = await _context.Categories.OrderBy(c => c.Name).Include(c=>c.Products).ToListAsync();
+            var categories = await _context.Categories.OrderBy(c => c.Name).Include(c=>c.Products).AsNoTracking().ToListAsync();
             return View(categories);
         }
 

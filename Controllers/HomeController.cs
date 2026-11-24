@@ -24,6 +24,9 @@ namespace EcoWebApp.Controllers {
         public IActionResult Privacy() {
             return View();
         }
+        public IActionResult NotFoundPage() {
+            return View();
+        }
 
         public async Task<IActionResult> ViewMore(int ?page) {
             int pageIndex = (int)(page !=null ? page : 1);
