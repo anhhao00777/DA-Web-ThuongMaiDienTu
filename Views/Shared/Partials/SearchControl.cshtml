@@ -8,7 +8,6 @@
             </div>
             <div class="card-body">
                 <input type="hidden" name="PageIndex" value="1" />
-                <input type="hidden" name="PageSize" value="@Model.SearchInput.PageSize" />
                 <div class="form-row">
                     <div class="form-group col-md-4">
                         <label for="Keyword">Keyword</label>
@@ -34,13 +33,17 @@
                     <div class="form-group col-md-2">
                         <label for="SortBy">Sort by</label>
                         <select id="SortBy" name="SortBy" class="form-control">
-                            <option value="" selected="@(string.IsNullOrEmpty(Model.SearchInput.SortBy))">Oldest</option>
-                            <option value="newest" selected="@(Model.SearchInput.SortBy == "newest")">Newest</option>
-                            <option value="price_asc" selected="@(Model.SearchInput.SortBy == "price_asc")">Price: low to high</option>
-                            <option value="price_desc" selected="@(Model.SearchInput.SortBy == "price_desc")">Price: high to low</option>
-                            <option value="name_asc" selected="@(Model.SearchInput.SortBy == "name_asc")">Name: A to Z</option>
-                            <option value="name_desc" selected="@(Model.SearchInput.SortBy == "name_desc")">Name: Z to A</option>
+                            <option value="" selected="@(string.IsNullOrEmpty(Model.SearchInput.SortBy))">Mới Nhất</option>
+                            <option value="oldest" selected="@(Model.SearchInput.SortBy == "oldest")">Cũ Nhất</option>
+                            <option value="price_asc" selected="@(Model.SearchInput.SortBy == "price_asc")">Giá: thấp đến cao</option>
+                            <option value="price_desc" selected="@(Model.SearchInput.SortBy == "price_desc")">Giá: cao đến thấp</option>
+                            <option value="name_asc" selected="@(Model.SearchInput.SortBy == "name_asc")">Tên: A đến Z</option>
+                            <option value="name_desc" selected="@(Model.SearchInput.SortBy == "name_desc")">Tên: Z đến A</option>
                         </select>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label for="PageSize">Số Lượng Tìm</label>
+                        <input type="number" name="PageSize" id="PageSize" min="10" max="50" step="5" value="@Model.SearchInput.PageSize" class="form-control" />
                     </div>
                 </div>
                 <button type="submit" class="btn btn-primary">Search</button>

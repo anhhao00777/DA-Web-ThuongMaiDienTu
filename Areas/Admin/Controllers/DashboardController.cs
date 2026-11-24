@@ -40,7 +40,7 @@ namespace EcoWebApp.Areas.Admin.Controllers {
             ViewBag.TotalProducts = totalProducts;
             ViewBag.TotalCategories = totalCategories;
             ViewBag.TotalOrders = listOrder.Count();
-            ViewBag.TotalMoney = listOrder.Where(e => e.Status == "Completed").Sum(x => x.TotalAmount);
+            ViewBag.TotalMoney = listOrder.Where(e => e.Status == (byte)OrderStatus.Completed).Sum(x => x.TotalAmount);
             return View();
         }
     }

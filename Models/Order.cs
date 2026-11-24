@@ -31,8 +31,7 @@ namespace EcoWebApp.Models
         public decimal TotalAmount { get; set; }
 
         [Required]
-        [Column(TypeName = "varchar(50)")]
-        public string Status { get; set; } = null!; // VD: Chờ xác nhận, Đã giao...
+        public byte Status { get; set; } = (byte)OrderStatus.Pending; 
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
