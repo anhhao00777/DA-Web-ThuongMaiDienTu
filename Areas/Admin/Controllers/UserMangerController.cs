@@ -12,39 +12,35 @@ using Microsoft.AspNetCore.Authorization;
 public class UserManagerController : Controller
 {
     private readonly UserManager<User> _userManager;
-    //private readonly RoleManager<IdentityRole> _roleManager;
 
     public UserManagerController(UserManager<User> userManager)
     {
         _userManager = userManager;
-        //_roleManager = roleManager;
     }
+
     // GET: Users
     public async Task<IActionResult> Index(string? keyword, int page = 1)
     {
         int pageSize = 20;
-        //xây dựng câu truy vấn động trước khi thực thi.
-        var users = _userManager.Users;
-        //_userManager.Users đã là IQueryable<User> nên bỏ IQueryable().
+        if (page < 1) page = 1;
 
-        if (!string.IsNullOrWhiteSpace(keyword))
+        //xây dựng câu truy vấn động trước khi thực thi.
+        //_userManager.Users đã là IQueryable<User> nên bỏ IQueryable().
+        var users = _userManager.Users;
+
+        var cleanKey = keyword?.Trim();
+        if (!string.IsNullOrWhiteSpace(cleanKey))
         {
-            users = users.Where(x => x.Email.Contains(keyword));
-            if (users == null)
-                return View();
+            users = users.Where(x => x.Email != null && x.Email.Trim().Contains(cleanKey));
         }
+
         var totalUsers = await users.CountAsync();
-        var userList = await users
-           .OrderBy(x => x.FullName)
-           .Skip((page - 1) * pageSize)
-           .Take(pageSize)
-           .ToListAsync();
+        var userList = await users.OrderBy(x => x.Email).Skip((page - 1) * pageSize)
+           .Take(pageSize).ToListAsync();
 
         ViewBag.Page = page;
         ViewBag.TotalUsers = totalUsers;
-        ViewBag.TotalPages =
-            (int)Math.Ceiling(
-                (double)totalUsers / pageSize);
+        ViewBag.TotalPages = (int) Math.Ceiling( (double) totalUsers / pageSize);
 
         ViewBag.Keyword = keyword;
 
@@ -62,7 +58,6 @@ public class UserManagerController : Controller
                 Role = string.Join(", ", roles),
                 CreatedAt = user.CreatedAt,
                 IsActive = user.IsActive,
-                IsDeleted = user.IsDeleted,
             });
         }
 
@@ -82,20 +77,19 @@ public class UserManagerController : Controller
         return new UserViewModel
         {
             Id = user.Id,
-            UserName = user.UserName,
+            UserName = user.UserName ,
             FullName = user.FullName,
             Email = user.Email,
             Phone = user.Phone,
             Address = user.Address,
             CreatedAt = user.CreatedAt,
-            IsDeleted = user.IsDeleted,
             IsActive = user.IsActive,
-            Role = role
+            Role = role ?? "User"
         };
     }
 
     // GET: /Admin/UserManager/Details/{id}
-    public async Task<IActionResult> Details(string? id)
+    public async Task<IActionResult> Details(string id)
     {
         var model = await GetUserViewModel(id);
 
@@ -105,113 +99,51 @@ public class UserManagerController : Controller
         return View(model);
     }
 
-    // GET: /Admin/UserManager/Edit/{id}
-    public async Task<IActionResult> Edit(string? id)
+    // GET: /Admin/UserManager/Locked/{id}
+    public async Task<IActionResult> Locked(string? id)
     {
+        if (string.IsNullOrEmpty(id))
+            return NotFound();
+
         var model = await GetUserViewModel(id);
 
         if (model == null)
             return NotFound();
+
+        if (model.Role == "Admin")
+        {
+            TempData["Error"] = "Không thể khóa tài khoản Quản trị viên (Admin).";
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(model);
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(string id, UserViewModel model)
+    public async Task<IActionResult> LockedConfirmed(string id)
     {
-        if (id != model.Id)
-            return NotFound(); // ko tim thay
-
-        if (!ModelState.IsValid)
-            return View(model); // Lỗi sai kieu dữ liệu ko chuyển trang.
-
         var user = await _userManager.FindByIdAsync(id);
-
         if (user == null)
             return NotFound();
 
-        user.IsActive = model.IsActive;
+        if (await _userManager.IsInRoleAsync(user, "Admin") == true)
+        {
+            TempData["Error"] = "Không thể khóa tài khoản Quản trị viên (Admin).";
+            return RedirectToAction(nameof(Index));
+        }
 
-        // Cập nhật trạng thái
-        user.IsActive = model.IsActive;
+        user.IsActive = !user.IsActive;
 
         var updateResult = await _userManager.UpdateAsync(user);
 
         if (!updateResult.Succeeded)
         {
-            foreach (var error in updateResult.Errors)
-            {
-                ModelState.AddModelError("", error.Description);
-            }
-
-            return View(model);
+            TempData["Error"] = "Có lỗi xảy ra khi cập nhật trạng thái tài khoản.";
         }
-
-        // Cap nhat role
-        // Lay role trong CSDL
-        var currentRole = (await _userManager.GetRolesAsync(user)).FirstOrDefault();
-
-        // Khac role moi thuc hien
-        if (currentRole != model.Role)
-        {
-            //kiểm tra currentRole có null hoặc rỗng ("") hay không, dk dung khac rong.
-            if (!string.IsNullOrEmpty(currentRole))
-            {
-                var removeResult =
-                    await _userManager.RemoveFromRoleAsync(user, currentRole);
-
-                if (!removeResult.Succeeded) // Kiem tra có thành công không
-                {
-                    foreach (var error in removeResult.Errors)
-                    {
-                        ModelState.AddModelError("", error.Description);
-                    }
-
-                    return View(model); //Xóa role không thanh công, ko chuyen trang.
-                }
-            }
-
-            var addResult = await _userManager.AddToRoleAsync(user, model.Role);
-
-            if (!addResult.Succeeded)
-            {
-                foreach (var error in addResult.Errors)
-                {
-                    ModelState.AddModelError("", error.Description);
-                }
-
-                return View(model);
-            }
-        }
-
+    
         return RedirectToAction(nameof(Index));
-    }
-
-    public async Task<IActionResult> Delete(string? id)
-    {
-        var model = await GetUserViewModel(id);
-
-        if (model == null)
-            return NotFound();
-
-        return View(model);
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(string id, UserViewModel model)
-    {
-        var user = await _userManager.FindByIdAsync(id);
-
-        if (user == null)
-            return NotFound();
-
-        user.IsDeleted = !user.IsDeleted;
-
-        await _userManager.UpdateAsync(user);
-
-        return RedirectToAction(nameof(Index));
+    
     }
 }
 
