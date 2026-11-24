@@ -29,24 +29,64 @@ namespace EcoWebApp.Areas.Admin.Controllers
             _context = context;
         }
 
-        // GET: /Admin/Orders?status=0
+        // GET: /Admin/Orders?status=0&sortOrder=oldest&page=1
         [HttpGet("/Admin/Orders")]
         [HttpGet("/Admin/OrderManager")]
-        public async Task<IActionResult> Manage(byte? status)
+        [HttpGet("/Admin/OrderManager/Manage")]
+        public async Task<IActionResult> Manage(byte? status, string sortOrder = "oldest", int page = 1)
         {
+            int pageSize = 10;
+
+            // 1. Chuẩn hóa tham số đầu vào
+            string normalizedSort = sortOrder == "newest" ? "newest" : "oldest";
+            byte? normalizedStatus = (status.HasValue && _allowedTransitions.ContainsKey(status.Value)) ? status : null;
+            int normalizedPage = page < 1 ? 1 : page;
+
+            // 2. Nếu URL chứa tham số sai lệch (vd: ?sortOrder=abc, ?status=99, ?page=-1) -> Redirect để làm sạch URL trên trình duyệt
+            if (sortOrder != normalizedSort || status != normalizedStatus || page != normalizedPage)
+            {
+                return RedirectToAction(nameof(Manage), new
+                {
+                    status = normalizedStatus,
+                    sortOrder = normalizedSort,
+                    page = normalizedPage
+                });
+            }
+
+            sortOrder = normalizedSort;
+            status = normalizedStatus;
+            page = normalizedPage;
+
             var query = _context.Orders
                 .Include(o => o.OrderItems!)
                     .ThenInclude(oi => oi.Product)
                 .AsQueryable();
 
-            if (status.HasValue && _allowedTransitions.ContainsKey(status.Value))
+            if (status.HasValue)
             {
                 query = query.Where(o => o.Status == status.Value);
             }
 
-            // Sắp xếp đơn hàng theo thời gian sớm nhất (FIFO - đơn đặt trước xử lý trước)
+            // Sắp xếp theo cũ nhất (mặc định) hoặc mới nhất
+            query = sortOrder == "newest"
+                ? query.OrderByDescending(o => o.CreatedAt)
+                : query.OrderBy(o => o.CreatedAt);
+
+            int totalFilteredOrders = await query.CountAsync();
+            int totalPages = (int)Math.Ceiling(totalFilteredOrders / (double)pageSize);
+            if (totalPages > 0 && page > totalPages)
+            {
+                return RedirectToAction(nameof(Manage), new
+                {
+                    status = normalizedStatus,
+                    sortOrder = normalizedSort,
+                    page = totalPages
+                });
+            }
+
             var orders = await query
-                .OrderBy(o => o.CreatedAt)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .ToListAsync();
 
             // Tổng số lượng đơn hàng theo thời gian (Hôm nay & Tháng này)
@@ -57,9 +97,14 @@ namespace EcoWebApp.Areas.Admin.Controllers
             ViewBag.TodayOrdersCount = await _context.Orders.CountAsync(o => o.CreatedAt >= startOfToday);
             ViewBag.MonthOrdersCount = await _context.Orders.CountAsync(o => o.CreatedAt >= startOfMonth);
             ViewBag.AllOrdersCount = await _context.Orders.CountAsync();
+            ViewBag.TotalFilteredOrders = totalFilteredOrders;
 
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
             ViewBag.CurrentStatus = status;
+            ViewBag.CurrentSortOrder = sortOrder;
             ViewBag.AllowedTransitions = _allowedTransitions;
+
             return View("~/Areas/Admin/Views/OrderManager/Manage.cshtml", orders);
         }
 
@@ -67,7 +112,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
         [HttpPost("/Admin/Order/UpdateStatus")]
         [HttpPost("/Admin/OrderManager/UpdateStatus")]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> UpdateStatus(int id, byte newStatus, byte? returnStatus)
+        public async Task<IActionResult> UpdateStatus(int id, byte newStatus, byte? returnStatus, string sortOrder = "oldest", int page = 1)
         {
             var order = await _context.Orders
                 .Include(o => o.OrderItems!)
@@ -77,17 +122,15 @@ namespace EcoWebApp.Areas.Admin.Controllers
             if (order == null)
             {
                 TempData["Error"] = $"Không tìm thấy đơn hàng #{id}.";
-                return RedirectToAction(nameof(Manage), new { status = returnStatus });
+                return RedirectToAction(nameof(Manage), new { status = returnStatus, sortOrder, page });
             }
 
-            // Chặn chuyển trạng thái ngược hoặc nhảy cóc
             if (!CanTransition(order.Status, newStatus))
             {
                 TempData["Error"] = $"Thao tác bị từ chối: Không thể chuyển đơn #{order.Id} từ \"{GetStatusText(order.Status)}\" sang \"{GetStatusText(newStatus)}\".";
-                return RedirectToAction(nameof(Manage), new { status = returnStatus });
+                return RedirectToAction(nameof(Manage), new { status = returnStatus, sortOrder, page });
             }
 
-            // Hoàn trả tồn kho nếu hủy đơn
             if (newStatus == (byte)OrderStatus.Cancelled && order.OrderItems != null)
             {
                 foreach (var item in order.OrderItems)
@@ -103,7 +146,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] = $"Đã cập nhật đơn hàng #{order.Id} sang \"{GetStatusText(newStatus)}\".";
-            return RedirectToAction(nameof(Manage), new { status = returnStatus });
+            return RedirectToAction(nameof(Manage), new { status = returnStatus, sortOrder, page });
         }
 
         // ---- Helpers ----

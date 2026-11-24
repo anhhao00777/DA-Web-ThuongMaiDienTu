@@ -1,0 +1,109 @@
+@using EcoWebApp.Models
+@model IEnumerable<EcoWebApp.Models.Order>
+
+@{
+    byte? currentStatus = ViewBag.CurrentStatus as byte?;
+    string currentSortOrder = ViewBag.CurrentSortOrder as string ?? "oldest";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    var transitions = ViewBag.AllowedTransitions as Dictionary<byte, List<byte>> ?? new();
+
+    string GetStatusText(byte st) => (OrderStatus)st switch
+    {
+        OrderStatus.Pending   => "Chờ xác nhận",
+        OrderStatus.Shipping  => "Đang giao",
+        OrderStatus.Completed => "Hoàn thành",
+        OrderStatus.Cancelled => "Đã hủy",
+        _                     => "Không xác định"
+    };
+
+    string GetBadgeClass(byte st) => (OrderStatus)st switch
+    {
+        OrderStatus.Pending   => "badge-warning text-dark",
+        OrderStatus.Shipping  => "badge-info",
+        OrderStatus.Completed => "badge-success",
+        OrderStatus.Cancelled => "badge-danger",
+        _                     => "badge-secondary"
+    };
+}
+
+<div class="bg-white border rounded p-3 mb-3">
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th class="align-middle">Mã đơn</th>
+                        <th class="align-middle">Khách hàng</th>
+                        <th class="align-middle">Sản phẩm</th>
+                        <th class="align-middle text-right">Tổng tiền</th>
+                        <th class="align-middle">Ngày đặt</th>
+                        <th class="align-middle text-center">Trạng thái</th>
+                        <th class="align-middle text-center" style="min-width: 180px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in Model)
+                    {
+                        var nextStates = transitions.ContainsKey(order.Status) ? transitions[order.Status] : new List<byte>();
+                        <tr>
+                            <td class="align-middle font-weight-bold">#@order.Id</td>
+                            <td class="align-middle small">
+                                <div class="font-weight-bold">@order.CustomerName</div>
+                                <div class="text-muted">@order.Phone</div>
+                                <div class="text-muted">@order.Address</div>
+                            </td>
+                            <td class="align-middle small">
+                                @if (order.OrderItems != null)
+                                {
+                                    foreach (var item in order.OrderItems)
+                                    {
+                                        <div>• @(item.Product?.Name ?? $"SP #{item.ProductId}") <strong>(x@(item.Quantity))</strong></div>
+                                    }
+                                }
+                            </td>
+                            <td class="align-middle text-right font-weight-bold">$@order.TotalAmount.ToString("F2")</td>
+                            <td class="align-middle small text-muted">@order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                            <td class="align-middle text-center">
+                                <span class="badge @GetBadgeClass(order.Status) px-2 py-1">@GetStatusText(order.Status)</span>
+                            </td>
+                            <td class="align-middle text-center">
+                                @if (nextStates.Any())
+                                {
+                                    <div class="d-flex flex-column" style="gap: 4px;">
+                                        @foreach (var next in nextStates)
+                                        {
+                                            var btnClass = next == (byte)OrderStatus.Cancelled
+                                                ? "btn-outline-danger"
+                                                : (next == (byte)OrderStatus.Completed ? "btn-success" : "btn-warning font-weight-bold");
+
+                                            <form asp-area="Admin" asp-controller="OrderManager" asp-action="UpdateStatus" method="post" class="m-0"
+                                                  onsubmit="return confirm('Xác nhận chuyển đơn hàng #@order.Id sang trạng thái @GetStatusText(next)?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@order.Id" />
+                                                <input type="hidden" name="newStatus" value="@next" />
+                                                <input type="hidden" name="returnStatus" value="@currentStatus" />
+                                                <input type="hidden" name="sortOrder" value="@currentSortOrder" />
+                                                <input type="hidden" name="page" value="@currentPage" />
+                                                <button type="submit" class="btn btn-sm btn-block @btnClass">&rarr; @GetStatusText(next)</button>
+                                            </form>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small font-italic">Đã kết thúc</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center text-muted py-5">Không có đơn hàng nào thuộc trạng thái này.</div>
+    }
+</div>
