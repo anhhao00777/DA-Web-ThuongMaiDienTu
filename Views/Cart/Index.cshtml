@@ -72,7 +72,7 @@
                             Total (<span id="cartTotalItems">@Model.Sum(x => x.Quantity)</span> items):
                             <span class="text-primary h5 mb-0 ml-1" id="cartTotalAmount">@totalAmount.ToString("C0")</span>
                         </span>
-                        <form id="cartCheckoutForm" asp-controller="Order" asp-action="Checkout" method="get" class="d-inline">
+                        <form id="cartCheckoutForm" asp-controller="Order" asp-action="Checkout" method="post" class="d-inline">
                             <button type="submit" id="btnCheckout" class="btn btn-success btn-sm">
                                 <i class="fa fa-credit-card mr-1" aria-hidden="true"></i> Tiến hành đặt hàng
                             </button>

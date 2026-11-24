@@ -124,6 +124,11 @@
                                            name="SelectedIds[@i]"
                                            value="@Model.SelectedIds[i]" />
                                 }
+                                
+                                @foreach (var item in Model.CartItems)
+                                {
+                                    <input type="hidden" name="quantities[@item.Id]" value="@item.Quantity" />
+                                }
                             }
                         </div>
 
@@ -178,8 +183,7 @@
                                     class="btn btn-success btn-lg px-4 font-weight-bold shadow-sm"
                                     @(itemCount == 0 ? "disabled" : "")>
                                 <i class="fa fa-check mr-2"></i>Xác nhận đặt hàng
-                                <span class="badge badge-light text-success ml-2 py-1 px-2 font-weight-bold"
-                                      id="submitTotal">@subtotal.ToString("C0")</span>
+                                
                             </button>
                         </div>
                     </form>
