@@ -1,4 +1,3 @@
-
 using EcoWebApp;
 using EcoWebApp.Areas.Admin.Models;
 using EcoWebApp.Data;
@@ -7,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+
 [Area("Admin")]
 [Authorize(Roles = "Admin")]
 public class ProductManagerController : Controller
@@ -19,33 +19,37 @@ public class ProductManagerController : Controller
     }
 
     // GET: PRODUCTS
-    public async Task<IActionResult> Index(ProductSearchInput input)    
+    public async Task<IActionResult> Index(ProductSearchInput input)
     {
         ProductSearchViewModel viewModel;
         // get with deleted
-        var productsQuery = _context.Products.IgnoreQueryFilters(); 
+        var productsQuery = _context.Products.IgnoreQueryFilters();
         var categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync();
 
-
-        if (!string.IsNullOrWhiteSpace(input.Keyword)) {
+        if (!string.IsNullOrWhiteSpace(input.Keyword))
+        {
             var keyword = input.Keyword.Trim();
             productsQuery = productsQuery.Where(p => p.Name.Contains(keyword));
         }
 
-        if (!string.IsNullOrWhiteSpace(input.Category)) {
+        if (!string.IsNullOrWhiteSpace(input.Category))
+        {
             productsQuery = productsQuery.Where(p => p.Category != null && p.Category.Name == input.Category);
         }
 
-        if (input.MinPrice.HasValue) {
+        if (input.MinPrice.HasValue)
+        {
             productsQuery = productsQuery.Where(p => p.Price >= input.MinPrice.Value);
         }
 
-        if (input.MaxPrice.HasValue) {
+        if (input.MaxPrice.HasValue)
+        {
             productsQuery = productsQuery.Where(p => p.Price <= input.MaxPrice.Value);
         }
 
         var sortBy = input.SortBy?.Trim().ToLowerInvariant();
-        var orderedProducts = sortBy switch {
+        var orderedProducts = sortBy switch
+        {
             "price_asc" => productsQuery.OrderBy(p => p.Price),
             "price_desc" => productsQuery.OrderByDescending(p => p.Price),
             "name_asc" => productsQuery.OrderBy(p => p.Name),
@@ -62,7 +66,8 @@ public class ProductManagerController : Controller
             input.PageSize);
         ViewBag.Query = input.Keyword;
 
-        viewModel = new ProductSearchViewModel {
+        viewModel = new ProductSearchViewModel
+        {
             SearchInput = input,
             Results = paginatedProducts.ToList(),
             Categories = new SelectList(categories, "Name", "Name", input.Category),
@@ -70,7 +75,6 @@ public class ProductManagerController : Controller
         };
 
         return View(viewModel);
-        //return View(await _context.Products.Include(p => p.Category).ToListAsync());
     }
 
     // GET: PRODUCTS/Details/5
@@ -99,15 +103,14 @@ public class ProductManagerController : Controller
     }
 
     // POST: PRODUCTS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(ProductInput product)
     {
         if (ModelState.IsValid)
         {
-            var newProduct = new Product {
+            var newProduct = new Product
+            {
                 Name = product.Name,
                 Description = product.Description,
                 Price = product.Price,
@@ -124,6 +127,7 @@ public class ProductManagerController : Controller
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
+        ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
         return View(product);
     }
 
@@ -135,15 +139,20 @@ public class ProductManagerController : Controller
             return NotFound();
         }
 
-        var product = await _context.Products.FindAsync(id);
+        var product = await _context.Products
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(p => p.Id == id);
+
         if (product == null)
         {
             return NotFound();
         }
-        ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name");
-        ProductInput view = new() { 
+
+        ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
+        ProductInput view = new()
+        {
             Name = product.Name,
-            Description = product.Description != null ? product.Description : "",
+            Description = product.Description ?? "",
             Price = product.Price,
             Stock = product.Stock,
             CategoryId = product.CategoryId,
@@ -154,8 +163,6 @@ public class ProductManagerController : Controller
     }
 
     // POST: PRODUCTS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int? id, ProductInput product)
@@ -165,17 +172,21 @@ public class ProductManagerController : Controller
             return NotFound();
         }
 
+        ModelState.Remove("Image");
+
         if (ModelState.IsValid)
         {
             try
             {
-                var existingProduct = await _context.Products.FindAsync(id);
+                var existingProduct = await _context.Products
+                    .IgnoreQueryFilters()
+                    .FirstOrDefaultAsync(p => p.Id == id);
+
                 if (existingProduct == null)
                 {
                     return NotFound();
                 }
 
-                // Update the existing product with values from the input
                 existingProduct.Name = product.Name;
                 existingProduct.Description = product.Description;
                 existingProduct.Price = product.Price;
@@ -184,8 +195,7 @@ public class ProductManagerController : Controller
                 existingProduct.Author = product.Author;
                 existingProduct.Publisher = product.Publisher;
 
-                // Save the updated image URL if a new image is uploaded
-                if (product.Image != null)
+                if (product.Image != null && product.Image.Length > 0)
                 {
                     var imgUrl = await SaveImageAsync(product.Image);
                     existingProduct.ImageUrl = imgUrl;
@@ -196,11 +206,12 @@ public class ProductManagerController : Controller
             }
             catch (DbUpdateConcurrencyException)
             {
-                    return NotFound();
-                
+                return NotFound();
             }
             return RedirectToAction(nameof(Index));
         }
+
+        ViewBag.Categories = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
         return View(product);
     }
 
@@ -238,26 +249,32 @@ public class ProductManagerController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-
-    private string GetUniqueFileName(string fileName) {
+    private string GetUniqueFileName(string fileName)
+    {
         fileName = Path.GetFileName(fileName);
         return string.Concat("Product_", Guid.NewGuid().ToString().AsSpan(0, 4), Path.GetExtension(fileName));
     }
-    private async Task<string> SaveImageAsync(IFormFile imageFile) {
-        if (imageFile == null || imageFile.Length == 0) {
+
+    private async Task<string> SaveImageAsync(IFormFile imageFile)
+    {
+        if (imageFile == null || imageFile.Length == 0)
+        {
             return string.Empty;
         }
         var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "img", "uploads", "products");
-        if (!Directory.Exists(uploadsFolder)) {
+        if (!Directory.Exists(uploadsFolder))
+        {
             Directory.CreateDirectory(uploadsFolder);
         }
         var uniqueFileName = GetUniqueFileName(imageFile.FileName);
         var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-        using (var fileStream = new FileStream(filePath, FileMode.Create)) {
+        using (var fileStream = new FileStream(filePath, FileMode.Create))
+        {
             await imageFile.CopyToAsync(fileStream);
         }
-        return "/img/uploads/products/" + uniqueFileName; // Return the relative path to be stored in the database
+        return "/img/uploads/products/" + uniqueFileName;
     }
+
     private bool ProductExists(int? id)
     {
         return _context.Products.Any(e => e.Id == id);
