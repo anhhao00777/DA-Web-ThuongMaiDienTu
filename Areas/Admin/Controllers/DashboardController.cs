@@ -121,21 +121,20 @@ namespace EcoWebApp.Areas.Admin.Controllers
                 .ToListAsync();
 
             var completedOrders = ordersInRange
-                .Where(e => string.Equals(e.Status, "completed", StringComparison.OrdinalIgnoreCase))
+                .Where(e => string.Equals(e.Status, (byte)OrderStatus.Completed))
                 .ToList();
 
             var cancelledOrders = ordersInRange
-                .Where(e => string.Equals(e.Status, "cancelled", StringComparison.OrdinalIgnoreCase))
+                .Where(e => string.Equals(e.Status, (byte)OrderStatus.Cancelled))
                 .ToList();
 
             var pendingOrders = ordersInRange
-                .Where(e => string.Equals(e.Status, "pending", StringComparison.OrdinalIgnoreCase))
+                .Where(e => string.Equals(e.Status, (byte)OrderStatus.Pending))
                 .ToList();
 
             var processingOrders = ordersInRange
                 .Where(e =>
-                    string.Equals(e.Status, "processing", StringComparison.OrdinalIgnoreCase) ||
-                    string.Equals(e.Status, "shipping", StringComparison.OrdinalIgnoreCase))
+                    string.Equals(e.Status, (byte)OrderStatus.Shipping))
                 .ToList();
 
             // Thống kê tổng số khách hàng, sản phẩm, danh mục
