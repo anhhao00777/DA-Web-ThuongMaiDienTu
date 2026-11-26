@@ -1,100 +1,94 @@
-using System;
-using System.Threading.Tasks;
 using EcoWebApp.Data;
 using EcoWebApp.Models;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.EntityFrameworkCore;
+using Moq;
 using Xunit;
 
-namespace EcoWebApp.Tests
+namespace EcoWebApp.Tests;
+
+public class CategoryServiceTests
 {
-    public class CategoryServiceTests
+    private ApplicationDbContext GetInMemoryDbContext()
     {
-        private ApplicationDbContext GetInMemoryDbContext()
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+
+    private CategoryManagerController CreateController(ApplicationDbContext context)
+    {
+        var httpContext = new DefaultHttpContext();
+        var tempData = new TempDataDictionary(httpContext, Mock.Of<ITempDataProvider>());
+        return new CategoryManagerController(context)
         {
-            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-                .Options;
+            ControllerContext = new ControllerContext { HttpContext = httpContext },
+            TempData = tempData
+        };
+    }
 
-            return new ApplicationDbContext(options);
-        }
+    [Fact]
+    public async Task DeleteConfirmed_CategoryWithProducts_ShouldRejectAndKeepActive()
+    {
+        // Arrange
+        using var context = GetInMemoryDbContext();
+        var category = new Category { Id = 1, Name = "Lập trình", IsDeleted = false };
+        var product = new Product 
+        { 
+            Id = 1, 
+            Name = "Clean Code", 
+            Description = "Sách lập trình",
+            Author = "Robert C. Martin",
+            Publisher = "NXB Thế Giới",
+            ImageUrl = "/img/default.jpg",
+            CategoryId = 1, 
+            Price = 150000, 
+            Stock = 10, 
+            IsDeleted = false 
+        };
+        context.Categories.Add(category);
+        context.Products.Add(product);
+        await context.SaveChangesAsync();
 
-        [Fact]
-        public async Task DeleteConfirmed_CategoryWithProducts_ShouldSoftDeleteAndKeepProducts()
-        {
-            // Arrange: Dữ liệu mẫu từ DataSeeder (Danh mục Văn Học & Tiểu Thuyết + Sách Nhà Giả Kim)
-            using var context = GetInMemoryDbContext();
-            var category = new Category
-            {
-                Name = "Văn Học & Tiểu Thuyết",
-                Description = "Tiểu thuyết kinh điển, văn học hiện đại trong và ngoài nước",
-                CreatedAt = DateTime.Now.AddDays(-25),
-                IsDeleted = false
-            };
-            context.Categories.Add(category);
-            await context.SaveChangesAsync();
+        var controller = CreateController(context);
 
-            var product = new Product
-            {
-                CategoryId = category.Id,
-                Name = "Nhà Giả Kim (The Alchemist)",
-                Author = "Paulo Coelho",
-                Publisher = "NXB Hội Nhà Văn",
-                Description = "Hành trình phiêu lưu đi tìm kho báu và lẽ sống của chàng chăn cừu Santiago qua sa mạc Sahara.",
-                Price = 79000m,
-                Stock = 120,
-                ImageUrl = "https://covers.openlibrary.org/b/isbn/9780061122415-L.jpg",
-                IsActive = true,
-                IsDeleted = false
-            };
-            context.Products.Add(product);
-            await context.SaveChangesAsync();
+        // Act
+        var result = await controller.DeleteConfirmed(1);
 
-            var controller = new CategoryManagerController(context);
+        // Assert
+        var redirectResult = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("Index", redirectResult.ActionName);
 
-            // Act: Xóa mềm danh mục đang có sản phẩm
-            var result = await controller.DeleteConfirmed(category.Id);
+        var updatedCategory = await context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == 1);
+        Assert.NotNull(updatedCategory);
+        Assert.False(updatedCategory.IsDeleted); 
+        Assert.NotNull(controller.TempData["ErrorMessage"]);
+    }
 
-            // Assert: Danh mục chuyển sang trạng thái Deleted (IsDeleted = true), sản phẩm bên trong vẫn giữ nguyên
-            var dbCategory = await context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == category.Id);
-            Assert.NotNull(dbCategory);
-            Assert.True(dbCategory!.IsDeleted);
+    [Fact]
+    public async Task DeleteConfirmed_DeletedCategory_ShouldRestoreSuccessfully()
+    {
+        // Arrange
+        using var context = GetInMemoryDbContext();
+        var category = new Category { Id = 2, Name = "Văn học", IsDeleted = true };
+        context.Categories.Add(category);
+        await context.SaveChangesAsync();
 
-            var dbProduct = await context.Products.IgnoreQueryFilters().FirstOrDefaultAsync(p => p.Id == product.Id);
-            Assert.NotNull(dbProduct);
-            Assert.False(dbProduct!.IsDeleted);
+        var controller = CreateController(context);
 
-            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("Index", redirectResult.ActionName);
-        }
+        // Act
+        var result = await controller.DeleteConfirmed(2);
 
-        [Fact]
-        public async Task DeleteConfirmed_DeletedCategory_ShouldRestoreSuccessfully()
-        {
-            // Arrange: Danh mục đang bị xóa mềm (IsDeleted = true)
-            using var context = GetInMemoryDbContext();
-            var category = new Category
-            {
-                Name = "Sách Thiếu Nhi",
-                Description = "Truyện cổ tích, khoa học khám phá dành cho thiếu nhi",
-                CreatedAt = DateTime.Now.AddDays(-25),
-                IsDeleted = true
-            };
-            context.Categories.Add(category);
-            await context.SaveChangesAsync();
+        // Assert
+        var redirectResult = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal("Index", redirectResult.ActionName);
 
-            var controller = new CategoryManagerController(context);
-
-            // Act: Bấm Restore (gọi lại DeleteConfirmed để khôi phục)
-            var result = await controller.DeleteConfirmed(category.Id);
-
-            // Assert: Danh mục được khôi phục về Active (IsDeleted = false)
-            var dbCategory = await context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == category.Id);
-            Assert.NotNull(dbCategory);
-            Assert.False(dbCategory!.IsDeleted);
-
-            var redirectResult = Assert.IsType<RedirectToActionResult>(result);
-            Assert.Equal("Index", redirectResult.ActionName);
-        }
+        var restoredCategory = await context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == 2);
+        Assert.NotNull(restoredCategory);
+        Assert.False(restoredCategory.IsDeleted);
+        Assert.NotNull(controller.TempData["SuccessMessage"]);
     }
 }
