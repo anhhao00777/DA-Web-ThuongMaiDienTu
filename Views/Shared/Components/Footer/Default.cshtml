@@ -2,7 +2,7 @@
 
  <div class="container-fluid bg-dark pt-5 px-sm-3 px-md-5 mt-5">
         <div class="row py-4">
-            <div class="col-lg-3 col-md-6 mb-5">
+        <div class="col-lg-3 col-md-6 mb-5 p-1">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Liên Hệ</h5>
                 <p class="font-weight-medium"><i class="fa fa-map-marker-alt mr-2"></i>65, HTK, PSG, HCM, VN</p>
                 <p class="font-weight-medium"><i class="fa fa-phone-alt mr-2"></i>+012 345 67890</p>
@@ -15,10 +15,11 @@
                     <a class="btn btn-lg btn-secondary btn-lg-square" href="#"><i class="fab fa-youtube"></i></a>
                 </div>
             </div>
-            <div class="col-lg-3 col-md-6 mb-5">
+            <div class="col-lg-3 col-md-6 mb-5 p-1">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Giảm Giá</h5>
+                <p class="font-weight-medium">Hiện Chưa Có</p>
             </div>
-            <div class="col-lg-3 col-md-6 mb-5">
+            <div class="col-lg-3 col-md-6 mb-5 p-1">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Danh Mục</h5>
                 <div class="m-n1">
                     <a asp-controller="Category" asp-action="Index" asp-route-id="" class="btn btn-sm btn-secondary m-1">Tất Cả</a>
@@ -28,7 +29,7 @@
                    
                 </div>
             </div>
-            <div class="col-lg-3 col-md-6 mb-5">
+            <div class="col-lg-3 col-md-6 mb-5 p-1">
                 <h5 class="mb-4 text-white text-uppercase font-weight-bold">Sản Phẩm</h5>
                 <div class="row">
                 @for(byte i = 0; i < 7; i++) {
@@ -47,7 +48,7 @@
     </div>
     <div class="container-fluid py-4 px-sm-3 px-md-5" style="background: #111111;">
         <p class="m-0 text-center">
-            &copy; <a href="#">Your Site Name</a>. All Rights Reserved.
+            &copy; <span>@DateTime.Now.Year XBOOKS</span>. All Rights Reserved.
 
             <!--/*** This template is free as long as you keep the footer author’s credit link/attribution link/backlink. If you'd like to use the template without the footer author’s credit link/attribution link/backlink, you can purchase the Credit Removal License from "https://htmlcodex.com/credit-removal". Thank you for your support. ***/-->
 

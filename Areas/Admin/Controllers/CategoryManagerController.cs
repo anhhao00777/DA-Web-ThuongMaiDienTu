@@ -47,7 +47,7 @@ public class CategoryManagerController : Controller
     }
 
     // POST: CATEGORYS/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // Để bảo vệ khỏi các cuộc tấn công ghi đè, hãy bật các thuộc tính cụ thể mà bạn muốn liên kết.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -79,7 +79,7 @@ public class CategoryManagerController : Controller
     }
 
     // POST: CATEGORYS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // Để bảo vệ khỏi các cuộc tấn công ghi đè, hãy bật các thuộc tính cụ thể mà bạn muốn liên kết.
     // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]

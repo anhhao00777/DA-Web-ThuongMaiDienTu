@@ -1,47 +1,275 @@
-﻿@{
-	ViewData["Title"] = "Admin Dashboard";
+﻿@model EcoWebApp.Areas.Admin.Models.DashboardViewModel
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var viCulture = System.Globalization.CultureInfo.GetCultureInfo("vi-VN");
 }
-<div class="d-flex justify-content-between align-items-center mb-4">
-	<div>
-		<h1 class="h3 mb-1">Dashboard</h1>
-		<p class="text-muted mb-0">Overview of your store</p>
-	</div>
-	<button type="button" class="btn btn-primary">Create report</button>
-</div>
-<div class="row">
-	<div class="col-sm-6 col-xl-3 mb-4">
-		<div class="card shadow-sm h-100">
-			<div class="card-body">
-				<h2 class="h6 text-muted">Total users</h2><p class="h3 mb-0">@ViewBag.TotalUsers</p>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-6 col-xl-3 mb-4">
-		<div class="card shadow-sm h-100">
-			<div class="card-body">
-				<h2 class="h6 text-muted">Orders</h2><p class="h3 mb-0">@ViewBag.TotalOrders</p>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-6 col-xl-3 mb-4">
-		<div class="card shadow-sm h-100">
-			<div class="card-body">
-				<h2 class="h6 text-muted">Products</h2><p class="h3 mb-0">@ViewBag.TotalProducts</p>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-6 col-xl-3 mb-4">
-		<div class="card shadow-sm h-100">
-			<div class="card-body">
-				<h2 class="h6 text-muted">Revenue</h2><p class="h3 mb-0">@ViewBag.TotalMoney.ToString("N0") VNĐ</p>
-			</div>
-		</div>
-	</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Dashboard</h1>
+        <p class="text-muted mb-0">
+            Thống kê từ <strong>@Model.FromDate.ToString("dd/MM/yyyy")</strong> đến <strong>@Model.ToDate.ToString("dd/MM/yyyy")</strong>
+            (Doanh thu tính theo đơn hoàn thành)
+        </p>
+    </div>
+    <a asp-area="Admin"
+       asp-controller="Dashboard"
+       asp-action="ExportReport"
+       asp-route-filterType="@Model.FilterType"
+       asp-route-fromDate="@Model.FromDate.ToString("yyyy-MM-dd")"
+       asp-route-toDate="@Model.ToDate.ToString("yyyy-MM-dd")"
+       class="btn btn-primary mt-2 mt-sm-0">
+        <i class="fa fa-download mr-1"></i> Xuất báo cáo (CSV/Excel)
+    </a>
 </div>
 
+<!-- Bộ lọc khoảng thời gian -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body py-3">
+        <form method="get" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="form-row align-items-end">
+            <div class="col-md-3 mb-2 mb-md-0">
+                <label class="small font-weight-bold text-muted mb-1">Khoảng thời gian</label>
+                <select name="filterType" id="filterTypeSelect" class="form-control" onchange="toggleCustomDateInputs()">
+                    <option value="today" selected="@(Model.FilterType == "today")">Hôm nay</option>
+                    <option value="7days" selected="@(Model.FilterType == "7days")">7 ngày qua</option>
+                    <option value="30days" selected="@(Model.FilterType == "30days")">30 ngày qua</option>
+                    <option value="custom" selected="@(Model.FilterType == "custom")">Tùy chọn từ ngày – đến ngày</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 mb-2 mb-md-0 custom-date-field @(Model.FilterType == "custom" ? "" : "d-none")">
+                <label class="small font-weight-bold text-muted mb-1">Từ ngày</label>
+                <input type="date" name="fromDate" class="form-control" value="@Model.FromDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-md-3 mb-2 mb-md-0 custom-date-field @(Model.FilterType == "custom" ? "" : "d-none")">
+                <label class="small font-weight-bold text-muted mb-1">Đến ngày</label>
+                <input type="date" name="toDate" class="form-control" value="@Model.ToDate.ToString("yyyy-MM-dd")" />
+            </div>
+
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fa fa-filter mr-1"></i> Lọc dữ liệu
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Các thẻ chỉ số tổng quan -->
+<div class="row">
+    <div class="col-sm-6 col-xl-4 mb-4">
+        <div class="card shadow-sm h-100 border-left-success">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Tổng doanh thu</h2>
+                <p class="h3 mb-0 text-success font-weight-bold">@Model.TotalRevenue.ToString("N0", viCulture) VNĐ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Tổng đơn hàng</h2>
+                <p class="h3 mb-0 font-weight-bold">@Model.TotalOrders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Đơn thành công</h2>
+                <p class="h3 mb-0 text-primary font-weight-bold">@Model.CompletedOrders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Đơn bị hủy</h2>
+                <p class="h3 mb-0 text-danger font-weight-bold">@Model.CancelledOrders</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2 mb-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h6 text-muted">Khách hàng</h2>
+                <p class="h3 mb-0 font-weight-bold">@Model.TotalCustomers</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Biểu đồ trực quan -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4 mb-lg-0">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Biểu đồ doanh thu theo ngày</h2>
+            </div>
+            <div class="card-body">
+                <div style="height: 290px;">
+                    <canvas id="revenueBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Tỷ lệ trạng thái đơn hàng</h2>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-center">
+                @if (Model.TotalOrders == 0)
+                {
+                    <p class="text-muted text-center my-5">Không có đơn hàng nào trong khoảng thời gian này.</p>
+                }
+                else
+                {
+                    <div style="height: 260px;">
+                        <canvas id="statusDoughnutChart"></canvas>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bảng Top sản phẩm bán chạy -->
 <section class="card shadow-sm">
-	<div class="card-header bg-white"><h2 class="h5 mb-0">Recent activity</h2></div>
-	<div class="card-body">
-		<p class="text-muted mb-0">Recent orders, user updates, and store activity will appear here.</p>
-	</div>
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0">Sản phẩm bán chạy nhất</h2>
+        <span class="badge badge-light">Tổng sản phẩm kho: @Model.TotalProducts</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="thead-light">
+                <tr>
+                    <th style="width: 60px;">Top</th>
+                    <th>Sản phẩm</th>
+                    <th class="text-center">Số lượng bán</th>
+                    <th class="text-right">Doanh thu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.TopProducts.Any())
+                {
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            Chưa có sản phẩm bán chạy trong khoảng thời gian đã chọn.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    int index = 1;
+                    foreach (var item in Model.TopProducts)
+                    {
+                        <tr>
+                            <td class="align-middle font-weight-bold">#@index</td>
+                            <td class="align-middle">
+                                <div class="d-flex align-items-center">
+                                    <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://placehold.co/40x54?text=Book" : item.ImageUrl)"
+                                         alt="@item.ProductName"
+                                         class="mr-3 rounded"
+                                         style="width: 40px; height: 54px; object-fit: cover;" />
+                                    <span class="font-weight-bold">@item.ProductName</span>
+                                </div>
+                            </td>
+                            <td class="align-middle text-center">
+                                <span class="badge badge-primary px-3 py-1">@item.TotalQuantity</span>
+                            </td>
+                            <td class="align-middle text-right font-weight-bold text-success text-nowrap">
+                                @item.TotalRevenue.ToString("N0", viCulture) VNĐ
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
 </section>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        function toggleCustomDateInputs() {
+            var val = document.getElementById("filterTypeSelect").value;
+            document.querySelectorAll(".custom-date-field").forEach(function (el) {
+                if (val === "custom") el.classList.remove("d-none");
+                else el.classList.add("d-none");
+            });
+        }
+
+        // Biểu đồ doanh thu theo ngày
+        var revCtx = document.getElementById("revenueBarChart");
+        if (revCtx) {
+            new Chart(revCtx, {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(JsonSerializer.Serialize(Model.RevenueDates)),
+                    datasets: [{
+                        label: "Doanh thu (VNĐ)",
+                        data: @Html.Raw(JsonSerializer.Serialize(Model.RevenueValues)),
+                        backgroundColor: "rgba(0, 123, 255, 0.7)",
+                        borderColor: "rgba(0, 123, 255, 1)",
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function (v) {
+                                    return v.toLocaleString("vi-VN") + " đ";
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function (ctx) {
+                                    return "Doanh thu: " + Number(ctx.raw).toLocaleString("vi-VN") + " VNĐ";
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Biểu đồ vòng tròn tỷ lệ trạng thái đơn hàng
+        var statusCtx = document.getElementById("statusDoughnutChart");
+        if (statusCtx) {
+            new Chart(statusCtx, {
+                type: "doughnut",
+                data: {
+                    labels: ["Chờ xác nhận", "Đang giao dịch", "Hoàn thành", "Đã hủy bỏ"],
+                    datasets: [{
+                        data: [@Model.PendingCount, @Model.ProcessingCount, @Model.CompletedCount, @Model.CancelledCount],
+                        backgroundColor: ["#ffc107", "#17a2b8", "#28a745", "#dc3545"],
+                        hoverOffset: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: "bottom"
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

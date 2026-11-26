@@ -99,11 +99,11 @@
                                     disabled="@(Model.Product.Stock <= 0)">
                                 <i class="fa fa-shopping-cart mr-2" aria-hidden="true"></i>Thêm Vào Giỏ Hàng
                             </button>
-                            <button class="btn btn-outline-primary px-4 mb-2"
+                            @* <button class="btn btn-outline-primary px-4 mb-2"
                                     asp-controller="Cart" asp-action="BuyNow" asp-route-id="@Model.Product.Id"
                                     disabled="@(Model.Product.Stock <= 0)">
                                 Mua Ngay
-                            </button>
+                            </button> *@
                         </div>
                     </form>
                 </div>
