@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using EcoWebApp.Models;
@@ -17,7 +16,7 @@ public class CategoryManagerController : Controller
     }
 
     // GET: CATEGORYS
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index()
     {
         return View(await _context.Categories.IgnoreQueryFilters().ToListAsync());
     }
@@ -31,6 +30,7 @@ public class CategoryManagerController : Controller
         }
 
         var category = await _context.Categories
+            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.Id == id);
         if (category == null)
         {
@@ -47,14 +47,30 @@ public class CategoryManagerController : Controller
     }
 
     // POST: CATEGORYS/Create
-    // Để bảo vệ khỏi các cuộc tấn công ghi đè, hãy bật các thuộc tính cụ thể mà bạn muốn liên kết.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind("Id,Name,Description,IsDeleted,CreatedAt,Products")] Category category)
+    public async Task<IActionResult> Create([Bind("Id,Name,Description")] Category category)
     {
+        if (!string.IsNullOrWhiteSpace(category.Name))
+        {
+            category.Name = category.Name.Trim();
+            category.Description = category.Description?.Trim();
+
+            // 1. Kiểm tra không được trùng tên khi tạo mới
+            bool isDuplicate = await _context.Categories
+                .IgnoreQueryFilters()
+                .AnyAsync(c => c.Name.ToLower() == category.Name.ToLower());
+
+            if (isDuplicate)
+            {
+                ModelState.AddModelError("Name", "Tên danh mục này đã tồn tại trong hệ thống.");
+            }
+        }
+
         if (ModelState.IsValid)
         {
+            category.CreatedAt = DateTime.Now;
+            category.IsDeleted = false;
             _context.Add(category);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
@@ -70,7 +86,10 @@ public class CategoryManagerController : Controller
             return NotFound();
         }
 
-        var category = await _context.Categories.FindAsync(id);
+        var category = await _context.Categories
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
         if (category == null)
         {
             return NotFound();
@@ -79,28 +98,30 @@ public class CategoryManagerController : Controller
     }
 
     // POST: CATEGORYS/Edit/5
-    // Để bảo vệ khỏi các cuộc tấn công ghi đè, hãy bật các thuộc tính cụ thể mà bạn muốn liên kết.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,IsDeleted,CreatedAt,Products")] Category category)
+    public async Task<IActionResult> Edit(int? id, [Bind("Id,Name,Description,IsDeleted")] Category category)
     {
         if (id != category.Id)
         {
             return NotFound();
         }
+
         var existingCategory = await _context.Categories
             .IgnoreQueryFilters()
             .FirstOrDefaultAsync(c => c.Id == id);
 
-        if (existingCategory == null) return NotFound();
-        
+        if (existingCategory == null)
+        {
+            return NotFound();
+        }
+
         if (!string.IsNullOrWhiteSpace(category.Name))
         {
             category.Name = category.Name.Trim();
             category.Description = category.Description?.Trim();
 
-            // Kiểm tra trùng tên với các danh mục khác
+            // 2. Kiểm tra không được trùng tên với các danh mục khác khi chỉnh sửa
             bool isDuplicate = await _context.Categories
                 .IgnoreQueryFilters()
                 .AnyAsync(c => c.Id != category.Id && c.Name.ToLower() == category.Name.ToLower());
@@ -110,12 +131,16 @@ public class CategoryManagerController : Controller
                 ModelState.AddModelError("Name", "Tên danh mục này đã tồn tại trong hệ thống.");
             }
         }
-        
+
         if (ModelState.IsValid)
         {
             try
             {
-                _context.Update(category);
+                // Cập nhật trực tiếp lên existingCategory để tránh xung đột EF Core Tracking
+                existingCategory.Name = category.Name;
+                existingCategory.Description = category.Description;
+                existingCategory.IsDeleted = category.IsDeleted;
+
                 await _context.SaveChangesAsync();
             }
             catch (DbUpdateConcurrencyException)
@@ -143,6 +168,7 @@ public class CategoryManagerController : Controller
         }
 
         var category = await _context.Categories
+            .IgnoreQueryFilters()
             .FirstOrDefaultAsync(m => m.Id == id);
         if (category == null)
         {
@@ -157,19 +183,47 @@ public class CategoryManagerController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)
     {
-        var category = await _context.Categories.IgnoreQueryFilters().FirstOrDefaultAsync(c => c.Id == id);
-        if (category != null)
+        if (id == null)
         {
-            category.IsDeleted = !category.IsDeleted; //  xóa mềm - switch
-            _context.Categories.Update(category);
+            return NotFound();
         }
 
+        var category = await _context.Categories
+            .IgnoreQueryFilters()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (category == null)
+        {
+            return NotFound();
+        }
+
+        // 3. Nếu danh mục đang hoạt động (IsDeleted == false) và chuẩn bị xóa:
+        // Kiểm tra xem có sản phẩm nào đang thuộc danh mục này không
+        if (!category.IsDeleted)
+        {
+            bool hasProducts = await _context.Products
+                .AnyAsync(p => p.CategoryId == id && !p.IsDeleted);
+
+            if (hasProducts)
+            {
+                TempData["ErrorMessage"] = $"Không thể xóa danh mục \"{category.Name}\" vì vẫn còn sản phẩm thuộc danh mục này.";
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        category.IsDeleted = !category.IsDeleted; // xóa mềm / khôi phục
+        _context.Categories.Update(category);
         await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = category.IsDeleted
+            ? $"Đã xóa danh mục \"{category.Name}\"."
+            : $"Đã khôi phục danh mục \"{category.Name}\".";
+
         return RedirectToAction(nameof(Index));
     }
 
     private bool CategoryExists(int? id)
     {
-        return _context.Categories.Any(e => e.Id == id);
+        return _context.Categories.IgnoreQueryFilters().Any(e => e.Id == id);
     }
 }
