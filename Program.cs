@@ -128,8 +128,11 @@ using (var scope = app.Services.CreateScope()) {
 
     await DataSeeder.SeedData(context, userManager, roleManager);
 
+    // ~126 products
+    await DataSeeder.SeedManyProduct(context);
 
-    //await DataSeeder.SeedManyProduct(context);
+    //random order
+    //await DataSeeder.SeedRandomUsersAndOrders(context, userManager, roleManager, 10, 3);
 }
 
 app.Run();
