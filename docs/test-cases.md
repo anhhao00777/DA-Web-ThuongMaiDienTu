@@ -1,6 +1,6 @@
-Dưới đây là bảng **24 Test Case (Phụ lục C)** đã được sắp xếp lại theo đúng thứ tự 12 chức năng chuẩn (`TC-01` đến `TC-12`) giống hệt **Bảng 7.1** bạn vừa gửi (mỗi chức năng chia thành 2 kịch bản `.1` và `.2` để khớp tuyệt đối từ Chương 7 xuống Phụ lục C và Slide 9):
 
-### Tài Liệu Kiểm Thử Thủ Công (Phụ lục C) – 24 Kịch Bản Theo Đúng Thứ Tự Bảng 7.1
+
+### Tài Liệu Kiểm Thử Thủ Công (Phụ lục C) – 24 Kịch Bản 
 
 #### 1. Trang chủ & Danh mục (`TC-01`)
 
