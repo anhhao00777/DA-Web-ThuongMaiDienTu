@@ -1,13 +1,13 @@
 ﻿using EcoWebApp.Data;
 using EcoWebApp.Models;
-using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;// Thư viện hỗ trợ phân quyền [Authorize]
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc;// Thư viện cốt lõi cho Controller, IActionResult, View...
+using Microsoft.EntityFrameworkCore;// Thư viện hỗ trợ truy vấn CSDL bất đồng bộ (ToListAsync, FirstOrDefaultAsync...)
 
 namespace EcoWebApp.Areas.Admin.Controllers {
-    [Area("Admin")]
-    [Authorize(Roles = "Admin")]
+    [Area("Admin")]//thuộc khu Admin
+    [Authorize(Roles = "Admin")]//chỉ cho admin vào
     public class DashboardController : Controller {
 
         private readonly ApplicationDbContext _context;
