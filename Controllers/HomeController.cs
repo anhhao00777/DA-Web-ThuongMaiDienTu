@@ -24,24 +24,28 @@ namespace EcoWebApp.Controllers {
         public IActionResult Privacy() {
             return View();
         }
+        public IActionResult NotFoundPage() {
+            return View();
+        }
 
-        public async Task<IActionResult> ViewMore(int page = 1) {
-            var products = _context.Products.Where(p => (p.Stock > 0)).Include(p => p.Category).OrderByDescending(p => p.CreatedAt);
+        public async Task<IActionResult> ViewMore(int ?page) {
+            int pageIndex = (int)(page !=null ? page : 1);
+            var products = _context.Products.Where(p => (p.Stock > 0)).OrderByDescending(p => p.CreatedAt);
 
             var paginatedProducts = await PaginatedList<Product>.CreateAsync(
-                products,
-                page,
+                products.Include(p=>p.Category).AsNoTracking(),
+                pageIndex,
                 15);
 
             var pageControl = new PageControlViewModel {
                 TotalPages = paginatedProducts.TotalPages,
-                CurrentPage = page,
+                CurrentPage = pageIndex,
                 Controller = "Home",
                 Action = "ViewMore"
             };
             var viewModel = new HomeViewModel {
                 PageControl = pageControl,
-                Products = products
+                Products = [.. paginatedProducts]
             };
 
             return View(viewModel);
@@ -49,25 +53,11 @@ namespace EcoWebApp.Controllers {
 
         [HttpGet]
         public async Task<IActionResult> Search(ProductSearchInput input) {
-            
+            ProductSearchViewModel viewModel;
 
             var categories = await _context.Categories.OrderBy(c => c.Name).ToListAsync();
 
             var productsQuery = _context.Products.Where(p => p.Stock > 0);
-            ProductSearchViewModel viewModel;
-            // Check if all search parameters are empty or null
-            //if (string.IsNullOrWhiteSpace(input.Keyword)
-            //    && string.IsNullOrWhiteSpace(input.Category)
-            //    && !input.MinPrice.HasValue
-            //    && !input.MaxPrice.HasValue) {
-            //    viewModel = new ProductSearchViewModel {
-            //        SearchInput = input,
-            //        Results = new List<Product>(),
-            //        Categories = new SelectList(categories, "Name", "Name", input.Category),
-            //        TotalPages = 0
-            //    };
-            //    return View(viewModel);
-            //}
 
             if (!string.IsNullOrWhiteSpace(input.Keyword)) {
                 var keyword = input.Keyword.Trim();
@@ -92,12 +82,12 @@ namespace EcoWebApp.Controllers {
                 "price_desc" => productsQuery.OrderByDescending(p => p.Price),
                 "name_asc" => productsQuery.OrderBy(p => p.Name),
                 "name_desc" => productsQuery.OrderByDescending(p => p.Name),
-                "newest" => productsQuery.OrderByDescending(p => p.CreatedAt),
-                _ => productsQuery.OrderBy(p => p.CreatedAt)
+                "oldest" => productsQuery.OrderBy(p => p.CreatedAt),
+                _ => productsQuery.OrderByDescending(p => p.CreatedAt)
             };
 
             input.PageIndex = Math.Max(1, input.PageIndex);
-            input.PageSize = Math.Clamp(input.PageSize, 1, 100);
+            input.PageSize = Math.Clamp(input.PageSize, 10, 50);
             var paginatedProducts = await PaginatedList<Product>.CreateAsync(
                 orderedProducts.Include(p => p.Category).AsNoTracking(),
                 input.PageIndex,

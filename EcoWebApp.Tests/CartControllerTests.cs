@@ -36,7 +36,10 @@ namespace EcoWebApp.Tests
                 Price = 160000,
                 Stock = 5,
                 IsActive = true,
-                IsDeleted = false
+                IsDeleted = false,
+                Author="",
+                Publisher="",
+                ImageUrl = ""
             };
             context.Products.Add(product);
             await context.SaveChangesAsync();

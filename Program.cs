@@ -79,6 +79,7 @@ var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment()) {
+    Console.WriteLine("[Info] - Use ExceptionHandler");
     app.UseExceptionHandler("/Home/Error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
@@ -90,6 +91,8 @@ app.UseStaticFiles();
 //
 var cultureInfo = new CultureInfo("vi-VN");
 cultureInfo.NumberFormat.CurrencySymbol = "VNĐ";
+cultureInfo.NumberFormat.NumberGroupSeparator = " ";
+cultureInfo.NumberFormat.NumberDecimalDigits = 0;
 CultureInfo.DefaultThreadCurrentCulture = cultureInfo;
 CultureInfo.DefaultThreadCurrentUICulture = cultureInfo;
 app.UseRouting();
@@ -114,7 +117,7 @@ app.MapControllerRoute(
 
 app.MapRazorPages();
 
-
+app.UseStatusCodePagesWithReExecute("/Home/NotFoundPage");
 ///
 /// Seed data
 using (var scope = app.Services.CreateScope()) {
@@ -125,6 +128,11 @@ using (var scope = app.Services.CreateScope()) {
 
     await DataSeeder.SeedData(context, userManager, roleManager);
 
+    // ~126 products
+    await DataSeeder.SeedManyProduct(context);
+
+    //random order
+    //await DataSeeder.SeedRandomUsersAndOrders(context, userManager, roleManager, 10, 3);
 }
 
 app.Run();

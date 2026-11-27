@@ -1,0 +1,90 @@
+﻿@model EcoWebApp.Areas.Admin.Models.UserViewModel
+
+@{
+    ViewData["Title"] = Model.IsActive ? "Lock User" : "Unlock User";
+}
+
+<div class="container-fluid px-0">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 font-weight-bold mb-1">@ViewData["Title"]</h1>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 font-weight-bold"> User Information </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger">
+            </div>
+
+            <input type="hidden" asp-for="Id" />
+
+            <div class="row mb-3">
+                <label asp-for="UserName" class="col-md-2 col-form-label fw-semibold">User Name</label>
+                <div class="col-md-10">
+                    <input asp-for="UserName" class="form-control rounded" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label asp-for="FullName" class="col-md-2 col-form-label fw-semibold">Full Name</label>
+                <div class="col-md-10">
+                    <input asp-for="FullName" class="form-control rounded" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label asp-for="Email" class="col-md-2 col-form-label fw-semibold">Email</label>
+                <div class="col-md-10">
+                    <input asp-for="Email" class="form-control rounded" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label asp-for="Role" class="col-md-2 col-form-label fw-semibold">Role</label>
+                <div class="col-md-10">
+                    <input asp-for="Role" class="form-control rounded" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label asp-for="CreatedAt" class="col-md-2 col-form-label fw-semibold">Created Date</label>
+                <div class="col-md-10">
+                    <input value="@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")" class="form-control rounded" readonly />
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <label asp-for="IsActive" class="col-md-2 col-form-label fw-semibold">Account Status</label>
+                <div class="col-md-10">
+                    <span class="badge @(Model.IsActive ? "badge-success" : "badge-warning")">
+                        @(Model.IsActive ? "Active" : "Locked")
+                    </span>
+                </div>
+            </div> 
+
+            <form asp-action="LockedConfirmed" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+
+                <button type="submit" class="btn @(Model.IsActive ? "btn-warning" : "btn-success")">
+                    @(Model.IsActive ? "Lock Account" : "Unlock Account")
+                </button>
+                <a asp-action="Index" class="btn btn-secondary"> Back </a>
+
+            </form>
+            
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

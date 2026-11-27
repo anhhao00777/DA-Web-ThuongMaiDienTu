@@ -12,28 +12,31 @@ namespace EcoWebApp.Controllers {
         [Route("/Category/")]
         public async Task<IActionResult> List() {
 
-            var categories = await _context.Categories.OrderBy(c => c.Name).Include(c=>c.Products).ToListAsync();
+            var categories = await _context.Categories.OrderBy(c => c.Name).Include(c=>c.Products).AsNoTracking().ToListAsync();
             return View(categories);
         }
 
-        [Route("/Category/{id}")]
+        [Route("/Category/Show/{id}")]
         public async Task<IActionResult> Index(int id, int page = 1) {
             var products = _context.Products.Where(p => p.CategoryId == id);
 
             var paginatedProducts = await PaginatedList<Product>.CreateAsync(
                 products.Include(p => p.Category).AsNoTracking(),
                 page,
-                10);
+                15);
 
             var pageControl = new PageControlViewModel {
                 TotalPages = paginatedProducts.TotalPages,
                 CurrentPage = page,
-                Fragment = id.ToString()
+                Controller = "Category",
+                Action = "Show"
             };
+            pageControl.Routes["id"] = id.ToString();
+            pageControl.Routes["page"] = page.ToString();
             var category = await _context.Categories.Where(c => c.Id == id).FirstOrDefaultAsync();
             var viewModel = new CategoriesViewModel {
                 PageControl = pageControl,
-                Products = products,
+                Products = [.. paginatedProducts],
                 CategoryName  = category?.Name ?? ""
             };
             return View(viewModel);

@@ -6,7 +6,7 @@
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <title>@ViewData["Title"] - EcoWebApp</title>
     <!-- Favicon -->
-    <link href="img/favicon.ico" rel="icon">
+    <link href="/favicon.ico" rel="icon">
 
     <!-- Google Web Fonts -->
     <link rel="preconnect" href="https://fonts.gstatic.com">
@@ -29,17 +29,18 @@
     <div class="container-fluid pr-4 p-5">
         <div class="">
             <div class="row d-flex align-items-center">
-                <div class="col-lg-8 p-2">
+                <div class="col-lg-8 px-4">
                     <div class="align-self-center">
-                        <img class="img-fluid mx-auto w-100" src="https://images5.alphacoders.com/134/thumbbig-1345122.webp" />
+                        <img class="img-fluid mx-auto w-100" src="/img/banner.webp" />
                     </div>
                 </div>
-                <div class="col-lg-4 p-5">
+                <div class="col-lg-4 px-3">
                     @RenderBody()
                 </div>
             </div>
         </div>
     </div>
+    <vc:footer></vc:footer>
 
     <partial name="Partials/Scripts" />
     @RenderSection("Scripts", required: false)

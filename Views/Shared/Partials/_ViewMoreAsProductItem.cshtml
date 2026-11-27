@@ -1,0 +1,33 @@
+﻿<div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+    <article class="card h-100 border rounded-0 shadow-sm view-more-card">
+        <a class="d-block bg-light rounded-0 view-more-image-link"
+           asp-controller="Home" asp-action="ViewMore" asp-route-page="1"
+           aria-label="View more products">
+            <div class="embed-responsive embed-responsive-4by3 view-more-image">
+                <img class="embed-responsive-item rounded-0 object-fit-cover"
+                     src="/img/sample.jpg" alt="">
+                <span class="view-more-arrow" aria-hidden="true">
+                    <i class="fa fa-arrow-right"></i>
+                </span>
+            </div>
+        </a>
+
+        <div class="card-body d-flex flex-column p-3">
+            <h2 class="h6 font-weight-bold mb-2">
+                <a class="text-dark text-decoration-none"
+                   asp-controller="Home" asp-action="ViewMore" asp-route-page="1">
+                    Xem Thêm
+                </a>
+            </h2>
+
+            <p class="small text-muted mb-3">Khám Phá Thêm Các Sản Phẩm.</p>
+
+            <div class="mt-auto">
+                <a class="btn btn-outline-primary btn-block rounded-0 mt-3"
+                   asp-controller="Home" asp-action="ViewMore" asp-route-page="1">
+                    Xem Thêm
+                </a>
+            </div>
+        </div>
+    </article>
+</div>

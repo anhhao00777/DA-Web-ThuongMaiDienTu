@@ -2,6 +2,7 @@
 using EcoWebApp.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 namespace EcoWebApp.ViewComponents {
     public class NavbarViewComponent : ViewComponent {
@@ -17,7 +18,7 @@ namespace EcoWebApp.ViewComponents {
             if (user == null) {
                 return View();
             }
-            int cart_count = _context.CartItems.Where(p => p.UserId == user.Id).Count();
+            int cart_count = _context.CartItems.Include(c=>c.Product).Where(p => p.UserId == user.Id && !p.Product.IsDeleted).Count();
             ViewBag.CartCount = cart_count;
             return View();
         }

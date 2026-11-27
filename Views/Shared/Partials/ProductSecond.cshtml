@@ -37,19 +37,19 @@
 
         <div class="mt-auto">
             <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                <span class="text-primary font-weight-bold">@Model.Price.ToString("C")</span>
+                <span class="text-primary font-weight-bold">@Model.Price.ToString("C0")</span>
                 @if (Model.Stock > 0)
                 {
-                    <small class="text-success">In stock</small>
+                    <small class="text-success">Còn Hàng</small>
                 }
                 else
                 {
-                    <small class="text-danger">Out of stock</small>
+                    <small class="text-danger">Hết Hàng</small>
                 }
             </div>
             <a class="btn btn-outline-primary btn-sm btn-block rounded-0 mt-3"
                asp-controller="Product" asp-action="Index" asp-route-id="@Model.Id">
-                View product
+                Chi Tiết
             </a>
         </div>
     </div>

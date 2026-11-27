@@ -13,8 +13,10 @@ namespace EcoWebApp.Areas.Admin.Models {
         public int Stock { get; set; }
         public IFormFile Image { get; set; } = null!;
         public int CategoryId { get; set; }
-        public string? Author { get; set; }
-        public string? Publisher { get; set; }
+        [Required]
+        public string Author { get; set; } = string.Empty;
+        [Required]
+        public string Publisher { get; set; } = string.Empty;
 
     }
 }

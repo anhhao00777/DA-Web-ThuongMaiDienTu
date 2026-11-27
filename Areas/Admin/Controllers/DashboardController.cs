@@ -8,33 +8,28 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;// Thư viện cốt lõi cho Controller, IActionResult, View...
 using Microsoft.EntityFrameworkCore;// Thư viện hỗ trợ truy vấn CSDL bất đồng bộ (ToListAsync, FirstOrDefaultAsync...)
 
-namespace EcoWebApp.Areas.Admin.Controllers
-{
+namespace EcoWebApp.Areas.Admin.Controllers {
     [Area("Admin")]//thuộc khu Admin
     [Authorize(Roles = "Admin")]//chỉ cho admin vào
-    public class DashboardController : Controller
-    {
+    public class DashboardController : Controller {
         private readonly ApplicationDbContext _context;
         private readonly UserManager<User> _userManager;
 
         // Constructor: Nhận ApplicationDbContext và UserManager thông qua cơ chế DI
-        public DashboardController(ApplicationDbContext context, UserManager<User> userManager)
-        {
+        public DashboardController(ApplicationDbContext context, UserManager<User> userManager) {
             _context = context;
             _userManager = userManager;
         }
 
         // GET: Admin/Dashboard:Nhận bộ lọc thời gian từ query string, mặc định là 30 ngày gần nhất
-        public async Task<IActionResult> Index(string filterType = "30days", DateTime? fromDate = null, DateTime? toDate = null)
-        {
+        public async Task<IActionResult> Index(string filterType = "30days", DateTime? fromDate = null, DateTime? toDate = null) {
             // Gọi hàm dùng chung để tính toán toàn bộ số liệu thống kê theo khoảng thời gian được chọn
             var model = await BuildDashboardDataAsync(filterType, fromDate, toDate);
             return View(model);
         }
 
         // GET: Admin/Dashboard/ExportReport
-        public async Task<IActionResult> ExportReport(string filterType = "30days", DateTime? fromDate = null, DateTime? toDate = null)
-        {
+        public async Task<IActionResult> ExportReport(string filterType = "30days", DateTime? fromDate = null, DateTime? toDate = null) {
             // Lấy lại đúng bộ số liệu đang lọc trên màn hình
             var model = await BuildDashboardDataAsync(filterType, fromDate, toDate);
             // Lấy bộ định dạng chuẩn Việt Nam
@@ -67,8 +62,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             //Lặp qua mảng ngày và mảng doanh thu tương ứng để xuất bảng doanh thu từng ngày
             sb.AppendLine("3. DOANH THU THEO NGAY");
             sb.AppendLine("Ngay,Doanh thu (VND)");
-            for (int i = 0; i < model.RevenueDates.Count; i++)
-            {
+            for (int i = 0; i < model.RevenueDates.Count; i++) {
                 sb.AppendLine($"{model.RevenueDates[i]},{model.RevenueValues[i]}");
             }
             sb.AppendLine();
@@ -76,8 +70,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             // Phần 4: Xuất danh sách Top sản phẩm bán chạy
             sb.AppendLine("4. TOP SAN PHAM BAN CHAY");
             sb.AppendLine("Ma SP,Ten san pham,So luong da ban,Doanh thu (VND)");
-            foreach (var item in model.TopProducts)
-            {
+            foreach (var item in model.TopProducts) {
                 // Thoát ký tự ngoặc kép (") thành ("") nếu tên sách có chứa dấu ngoặc kép để tránh vỡ cấu trúc CSV
                 var safeName = item.ProductName.Replace("\"", "\"\"");
                 sb.AppendLine($"{item.ProductId},\"{safeName}\",{item.TotalQuantity},{item.TotalRevenue}");
@@ -96,15 +89,13 @@ namespace EcoWebApp.Areas.Admin.Controllers
         private async Task<DashboardViewModel> BuildDashboardDataAsync(
             string filterType,
             DateTime? fromDate,
-            DateTime? toDate)
-        {
+            DateTime? toDate) {
             var today = DateTime.Today;// Lấy mốc 00:00:00 của ngày hôm nay
             DateTime start;
             DateTime end = today;
 
             //xác định ngày start và end theo loại bộ lọc
-            switch (filterType)
-            {
+            switch (filterType) {
                 case "today":
                     start = today;//chỉ lấy hôm nay
                     end = today;
@@ -145,7 +136,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             var pendingOrders = ordersInRange
                 .Where(e => string.Equals(e.Status, (byte)OrderStatus.Pending))
                 .ToList();
-            
+
             //ds đơn đang giao
             var processingOrders = ordersInRange
                 .Where(e =>
@@ -166,8 +157,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
             var dates = new List<string>();
             var values = new List<decimal>();
             // Chạy vòng lặp từng ngày từ start đến end để lấp đầy biểu đồ(o đơn =0)
-            for (var day = start; day <= end; day = day.AddDays(1))
-            {
+            for (var day = start; day <= end; day = day.AddDays(1)) {
                 dates.Add(day.ToString("dd/MM"));
                 values.Add(dailyRevenueDict.TryGetValue(day, out var amount) ? amount : 0m);
             }
@@ -182,14 +172,12 @@ namespace EcoWebApp.Areas.Admin.Controllers
 
             //gom nhóm theo từng sp, sl, tổng doanh thu
             var topProducts = completedOrderItems
-                .GroupBy(oi => new
-                {
+                .GroupBy(oi => new {
                     oi.ProductId,
                     Name = oi.Product != null ? oi.Product.Name : $"Sản phẩm #{oi.ProductId}",
                     ImageUrl = oi.Product != null ? oi.Product.ImageUrl : null
                 })
-                .Select(g => new TopSellingProductViewModel
-                {
+                .Select(g => new TopSellingProductViewModel {
                     ProductId = g.Key.ProductId,
                     ProductName = g.Key.Name,
                     ImageUrl = g.Key.ImageUrl,
@@ -201,8 +189,7 @@ namespace EcoWebApp.Areas.Admin.Controllers
                 .Take(5)
                 .ToList();
 
-            return new DashboardViewModel
-            {
+            return new DashboardViewModel {
                 FilterType = filterType,
                 FromDate = start,
                 ToDate = end,

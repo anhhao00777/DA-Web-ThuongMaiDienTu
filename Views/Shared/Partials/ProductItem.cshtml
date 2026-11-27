@@ -1,6 +1,6 @@
 @model EcoWebApp.Models.Product
 
-<div class="col-lg-3 col-md-6 mb-4">
+<div class="col-lg-3 col-md-4 col-sm-6 mb-4">
     <article class="card h-100 border rounded-0 shadow-sm">
         <a class="d-block bg-light rounded-0" asp-controller="Product" asp-action="Index" asp-route-id="@Model.Id"
            aria-label="View @Model.Name">
@@ -13,7 +13,7 @@
             else
             {
                 <div class="embed-responsive embed-responsive-4by3">
-                    <div class="embed-responsive-item d-flex align-items-center justify-content-center text-muted">
+                    <div class="embed-responsive-item d-flex align-items-center justify-content-center text-muted" src="/img/sample.jpg">
                         No image available
                     </div>
                 </div>
@@ -38,24 +38,20 @@
 
             @if (!string.IsNullOrWhiteSpace(Model.Description))
             {
-                <p class="small text-muted mb-3">@Model.Description</p>
+                <p class="small text-muted mb-3">@(Model.Description.Length > 100 ? (Model.Description.Substring(0, 100) + " ...") : Model.Description) </p>
             }
 
             <div class="mt-auto">
                 <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                    <span class="h5 text-primary font-weight-bold mb-0">@Model.Price VND</span>
+                    <span class="h5 text-primary font-weight-bold mb-0">@Model.Price.ToString("C0")</span>
                     @if (Model.Stock > 0)
                     {
-                        <small class="text-success">In stock</small>
-                    }
-                    else
-                    {
-                        <small class="text-danger">Out of stock</small>
+                        <small class="text-success">Còn Hàng</small>
                     }
                 </div>
                 <a class="btn btn-outline-primary btn-block rounded-0 mt-3"
                    asp-controller="Product" asp-action="Index" asp-route-id="@Model.Id">
-                    View product
+                    Chi Tiết
                 </a>
             </div>
         </div>

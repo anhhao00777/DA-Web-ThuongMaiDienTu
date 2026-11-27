@@ -1,0 +1,53 @@
+@using EcoWebApp.Models
+@{
+    byte? currentStatus = ViewBag.CurrentStatus as byte?;
+    string currentSortOrder = ViewBag.CurrentSortOrder as string ?? "oldest";
+
+    string GetStatusText(byte st) => (OrderStatus)st switch
+    {
+        OrderStatus.Pending   => "Chờ xác nhận",
+        OrderStatus.Shipping  => "Đang giao",
+        OrderStatus.Completed => "Hoàn thành",
+        OrderStatus.Cancelled => "Đã hủy",
+        _                     => "Không xác định"
+    };
+}
+
+<div class="bg-white border rounded p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end" style="gap: 12px;">
+        <div>
+            <div class="font-weight-bold mb-2">Lọc theo trạng thái</div>
+            <div class="btn-group flex-wrap" role="group">
+                <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage"
+                   asp-route-status="" asp-route-sortOrder="@currentSortOrder" asp-route-page="1"
+                   class="btn btn-sm @(!currentStatus.HasValue ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
+                    Tất cả
+                </a>
+                @foreach (var st in new[] { (byte)OrderStatus.Pending, (byte)OrderStatus.Shipping, (byte)OrderStatus.Completed, (byte)OrderStatus.Cancelled })
+                {
+                    <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage"
+                       asp-route-status="@st" asp-route-sortOrder="@currentSortOrder" asp-route-page="1"
+                       class="btn btn-sm @(currentStatus == st ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
+                        @GetStatusText(st)
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div>
+            <div class="font-weight-bold mb-2">Sắp xếp theo thời gian</div>
+            <div class="btn-group" role="group">
+                <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage"
+                   asp-route-status="@currentStatus" asp-route-sortOrder="oldest" asp-route-page="1"
+                   class="btn btn-sm @(currentSortOrder == "oldest" ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
+                    Cũ nhất
+                </a>
+                <a asp-area="Admin" asp-controller="OrderManager" asp-action="Manage"
+                   asp-route-status="@currentStatus" asp-route-sortOrder="newest" asp-route-page="1"
+                   class="btn btn-sm @(currentSortOrder == "newest" ? "btn-warning font-weight-bold" : "btn-outline-secondary")">
+                    Mới nhất
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
