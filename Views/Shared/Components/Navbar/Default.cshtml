@@ -8,59 +8,67 @@
 
 <div class="container-fluid p-0">
         <nav class="navbar navbar-expand-lg bg-dark navbar-dark py-2 py-lg-0 px-lg-5">
-            <a asp-controller="Home" asp-action="Index" class="navbar-brand d-block d-lg-none">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand d-block">
                 <h1 class="m-0 display-4 text-uppercase text-primary">X<span class="text-white font-weight-normal">Books</span></h1>
             </a>
+
             <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse justify-content-between px-0 px-lg-3" id="navbarCollapse">
+
                 <div class="navbar-nav mr-auto py-0">
-                <a asp-controller="Home" asp-action="Index">
-                    <h1 class="m-0 display-4 text-uppercase text-primary">X<span class="text-white font-weight-normal">Books</span></h1>
-                </a>
+
+                    @* <a asp-controller="Home" asp-action="Index">
+                        <h1 class="m-0 display-4 text-uppercase text-primary">X<span class="text-white font-weight-normal">Books</span></h1>
+                    </a> *@
 
                 </div>
-            <form asp-controller="Home" asp-action="Search" method="get" class="input-group ml-auto d-none d-lg-flex" style="width: 100%; max-width: 300px;">
-                    <input type="text" class="form-control border-0" placeholder="Keyword" name="Keyword">
+
+            
+                    
+
+            <ul class="navbar-nav ml-2">
+                <li class="justify-content-between nav-item px-0 px-lg-3">
+                    <form asp-controller="Home" asp-action="Search" method="get" class="input-group ml-auto d-lg-flex py-3" style="width: 100%; max-width: 300px;">
+                    <input type="text" class="form-control border-0" placeholder="Tìm Kiếm.." name="Keyword">
                     <div class="input-group-append">
                         <button class="input-group-text bg-primary text-dark border-0 px-3">
                             <i class="fa fa-search"></i>
                         </button>
                     </div>
-                    </form>
-                    
-
-            <ul class="navbar-nav ml-2">
+                </form>
+                </li>
             @if (SignInManager.IsSignedIn(User)) {
                 <li class="nav-item">
-                        <a class="nav-link text-body small" asp-controller="Account" asp-action="Index">@userName</a>
+                        <a class="nav-link text-body" asp-controller="Account" asp-action="Index">@userName</a>
                 </li>
 					@if (User.IsInRole("Admin")) {
 						<li class="nav-item">
-							<a class="nav-link text-body small" href="/Admin/Dashboard">Admin Dashboard</a>
+							<a class="nav-link text-body" href="/Admin/Dashboard">Admin Dashboard</a>
 						</li>
                         <li class="nav-item">
-                            <a class="nav-link text-body small" href="/Admin/Orders">Quản lý đơn hàng</a>
+                            <a class="nav-link text-body" href="/Admin/Orders">Quản lý đơn hàng</a>
                          </li>
 					} else {
                         <li class="nav-item">
-                            <a class="nav-link text-body small" asp-controller="Order" asp-action="MyOrders">
+                            <a class="nav-link text-body" asp-controller="Order" asp-action="MyOrders">
                                 <i class="fa-solid fa-bag-shopping"></i> Đơn hàng của tôi
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-body small" asp-controller="Cart" asp-action="Index">
-                                <i class="fa-solid fa-cart-shopping"></i> (@ViewBag.CartCount)
+                            <a class="nav-link text-body" asp-controller="Cart" asp-action="Index">
+                                <i class="fa-solid fa-cart-shopping"></i> Giỏ Hàng (@ViewBag.CartCount)
                             </a>
                         </li>
                     }
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="/Auth/Logout">Logout</a>
+                    <a class="nav-link text-body" href="/Auth/Logout">Đăng Xuất</a>
                 </li>
             } else {
                 <li class="nav-item">
-                    <a class="nav-link text-body small" href="/Auth/Login">Login</a>
+                    <a class="nav-link text-body" href="/Auth/Login">Đăng Nhập</a>
                 </li>
             }
             </ul>

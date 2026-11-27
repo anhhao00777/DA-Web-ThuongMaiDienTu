@@ -28,9 +28,10 @@ namespace EcoWebApp.Controllers
             _userManager = userManager;
         }
 
-        // GET: /Order/Checkout?selectedIds=1&selectedIds=2&...
-        [HttpGet]
-        public async Task<IActionResult> Checkout([FromQuery] List<int>? selectedIds)
+        // POST: /Order/Checkout
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Checkout(List<int>? selectedIds)
         {
             var user   = await _userManager.GetUserAsync(User);
             var userId = user?.Id;
@@ -41,11 +42,10 @@ namespace EcoWebApp.Controllers
                 return RedirectToAction("Index", "Cart");
             }
 
-            var query = _context.CartItems
+            var cartItems = await _context.CartItems
                 .Include(c => c.Product)
-                .Where(c => c.UserId == userId && selectedIds.Contains(c.Id));
-
-            var cartItems = await query.ToListAsync();
+                .Where(c => c.UserId == userId && selectedIds.Contains(c.Id))
+                .ToListAsync();
 
             if (!cartItems.Any())
             {
@@ -67,11 +67,10 @@ namespace EcoWebApp.Controllers
 
             return View(vm);
         }
-
         // POST: /Order/ProcessCheckout
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> ProcessCheckout(CheckoutViewModel vm)
+        public async Task<IActionResult> ProcessCheckout(CheckoutViewModel vm, Dictionary<int, int>? quantities, Dictionary<int, decimal>? prices)
         {
             var shippingInfo = vm.ShippingInfo;
             var selectedIds  = vm.SelectedIds ?? new List<int>();
@@ -107,6 +106,23 @@ namespace EcoWebApp.Controllers
                     .Where(c => c.UserId == userId && selectedIds.Contains(c.Id));
 
                 var cartItems = await query.ToListAsync();
+
+                // 👉 THÊM ĐOẠN NÀY ĐỂ BẮT LỖI XUNG ĐỘT:
+                if (quantities != null && cartItems.Any(c => quantities.ContainsKey(c.Id) && quantities[c.Id] != c.Quantity))
+                {
+                    ModelState.AddModelError(string.Empty, "Số lượng giỏ hàng đã thay đổi trên thiết bị khác. Vui lòng kiểm tra lại trước khi đặt.");
+                    await ReloadCartItemsForVm(vm, selectedIds);
+                    return View("Checkout", vm);
+                }
+                
+                //KTRA THAY ĐỔI GIÁ SẢN PHẨM TRONG
+              // 👉 SỬA LẠI THÀNH DẤU && (VÀ):
+if (prices != null && cartItems.Any(c => c.Product != null && prices.ContainsKey(c.Id) && prices[c.Id] != c.Product.Price))
+{
+    ModelState.AddModelError(string.Empty, "Giá của một số sản phẩm đã thay đổi. Vui lòng kiểm tra lại đơn hàng trước khi xác nhận đặt.");
+    await ReloadCartItemsForVm(vm, selectedIds);
+    return View("Checkout", vm);
+}
 
                 if (!cartItems.Any())
                 {
@@ -184,6 +200,7 @@ namespace EcoWebApp.Controllers
             return View();
         }
 
+//Đơn hàng của người dùng
         // GET: /Order/MyOrders
         [HttpGet]
         public async Task<IActionResult> MyOrders()

@@ -12,14 +12,14 @@
   --pink: #e83e8c;
   --red: #dc3545;
   --orange: #fd7e14;
-  --yellow: #ffc107;
+  --yellow: #967a09;
   --green: #28a745;
   --teal: #20c997;
   --cyan: #17a2b8;
   --white: #fff;
   --gray: #6c757d;
   --gray-dark: #343a40;
-  --primary: #FFCC00;
+  --primary: #967a09;
   --secondary: #31404B;
   --success: #28a745;
   --info: #17a2b8;
@@ -865,7 +865,7 @@ pre code {
   margin-left: 91.66667%;
 }
 
-@media (min-width: 576px) {
+@media (min-width: 376px) {
   .col-sm {
     flex-basis: 0;
     flex-grow: 1;
@@ -2365,7 +2365,7 @@ fieldset:disabled a.btn {
 
 .btn-primary {
   color: #212529;
-  background-color: #FFCC00;
+  background-color: #e2b811;
   border-color: #FFCC00;
 }
 
@@ -4670,7 +4670,7 @@ a.badge:hover, a.badge:focus {
 
 .badge-primary {
   color: #212529;
-  background-color: #FFCC00;
+  background-color: #967a09;
 }
 
 a.badge-primary:hover, a.badge-primary:focus {
@@ -6529,7 +6529,7 @@ button.bg-dark:focus {
 }
 
 .embed-responsive-4by3::before {
-  padding-top: 75%;
+  padding-top: 142%;
 }
 
 .embed-responsive-1by1::before {

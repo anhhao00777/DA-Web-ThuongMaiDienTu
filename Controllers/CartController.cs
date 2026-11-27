@@ -69,9 +69,7 @@ namespace EcoWebApp.Controllers {
 
             if (cartItem != null) {
                 if (quantity <= 0) {
-                    _context.CartItems.Remove(cartItem);
-                    await _context.SaveChangesAsync();
-                    TempData["Success"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
+                    TempData["Error"] = "Không thể nhập số lượng bằng 0 hoặc nhỏ hơn 1.";
                     return RedirectToAction("Index");
                 }
 
@@ -143,7 +141,7 @@ namespace EcoWebApp.Controllers {
 
                 await _context.SaveChangesAsync();
                 TempData["addCart"] = "Đã Thêm Vào Giỏ Hàng";
-                return RedirectToAction("Index", "Product", new{ id});
+                return RedirectToAction("Index", "Product", new { id });
             }
 
             return Unauthorized();
@@ -161,20 +159,17 @@ namespace EcoWebApp.Controllers {
                     return NotFound();
                 }
 
-                var existingItem = await _context.CartItems
-                    .FirstOrDefaultAsync(p => p.ProductId == id && p.UserId == userId);
+                if (product.Stock < quantity) {
+                    TempData["Error"] = $"Không đủ số lượng trong kho (Tối đa: {product.Stock}).";
+                    return RedirectToAction("Index", "Product", new { id = id });
+                }
 
-                    if (product.Stock < quantity) {
-                        TempData["Error"] = $"Không đủ số lượng trong kho (Tối đa: {product.Stock}).";
-                        return RedirectToAction("Index", "Product", new { id = id });
-                    }
-                    var cartItem = new CartItem {
-                        UserId = userId,
-                        ProductId = id,
-                        Quantity = quantity
-                    };
-                    _context.CartItems.Add(cartItem);
-
+                var cartItem = new CartItem {
+                    UserId = userId,
+                    ProductId = id,
+                    Quantity = quantity
+                };
+                _context.CartItems.Add(cartItem);
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction("Checkout", "Order", new { selectedIds = cartItem.Id });

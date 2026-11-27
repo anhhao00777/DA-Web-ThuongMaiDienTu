@@ -132,7 +132,7 @@
     $(".carousel-item-4").owlCarousel({
         autoplay: true,
         smartSpeed: 1000,
-        margin: 30,
+        margin: 10,
         dots: false,
         loop: true,
         nav : true,
@@ -144,8 +144,11 @@
             0:{
                 items:1
             },
+            380:{
+                items:2
+            },
             576:{
-                items:1
+                items:2
             },
             768:{
                 items:2

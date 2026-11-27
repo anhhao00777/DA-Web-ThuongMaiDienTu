@@ -31,7 +31,7 @@ namespace EcoWebApp.Models
         public decimal TotalAmount { get; set; }
 
         [Required]
-        public byte Status { get; set; } = (byte)OrderStatus.Pending; // 0: Pending, 1: Shipping, 2: Completed, 3: Cancelled
+        public byte Status { get; set; } = (byte)OrderStatus.Pending; 
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

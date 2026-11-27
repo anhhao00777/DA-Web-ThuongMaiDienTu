@@ -30,6 +30,55 @@ body {
     object-fit: contain;
 }
 
+.object-fit-cover {
+    object-fit: cover;
+}
+
+.view-more-card {
+    overflow: hidden;
+}
+
+.view-more-image-link,
+.view-more-image {
+    position: relative;
+}
+
+.view-more-image-link:hover .view-more-image img,
+.view-more-image-link:focus .view-more-image img {
+    filter: blur(2px) brightness(0.78);
+    transform: scale(1.03);
+}
+
+.view-more-image img {
+    filter: blur(2px) brightness(0.78);
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+.view-more-arrow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: rgba(30, 32, 36, 0.35);
+    color: #fff;
+    font-size: 1.35rem;
+    transform: translate(-50%, -50%);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.view-more-image-link:hover .view-more-arrow,
+.view-more-image-link:focus .view-more-arrow {
+    background: rgba(30, 32, 36, 0.55);
+    transform: translate(-50%, -50%) scale(1.08);
+}
+
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
@@ -70,7 +119,7 @@ body {
   display: flex;
   align-items: center;
   padding: 1rem;
-  background-color: #ffcc00;
+  background-color: #bd990a;
   color: #1e2024;
   font-size: 0.95rem;
   font-weight: 700;
@@ -99,7 +148,7 @@ body {
 .shop-sidebar-icon {
   width: 1.25rem;
   margin-right: 0.65rem;
-  color: #a47f00;
+  color: #816301;
   text-align: center;
 }
 
